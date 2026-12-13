@@ -63,6 +63,15 @@ services:
     volumes:
       - wp:/var/www/html
       - ./injellik-recommendations:/var/www/html/wp-content/plugins/injellik-recommendations
+    # WP-CLI with WooCommerce 10 needs more than the 128 MB of the image (wp eval, wp plugin install).
+    configs:
+      - source: php-cli-memory
+        target: /usr/local/etc/php/conf.d/zz-memory.ini
+
+configs:
+  php-cli-memory:
+    content: |
+      memory_limit = 1G
 
 volumes:
   db:
