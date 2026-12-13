@@ -179,10 +179,14 @@ final class Injellik_Recommender {
 			return array();
 		}
 
-		$limit    = max( 1, min( 100, (int) $limit ) );
-		$user      = 'user' === $context ? Injellik_Identity::user_uuid() : null;
-		$cache_key = implode( '|', array( $strategy, implode( ',', $product_ids ), (string) $user, $limit ) );
-		$ttl       = 'user' === $context ? 60 : (int) Injellik_Config::get( 'cache_ttl' );
+		$limit = max( 1, min( 100, (int) $limit ) );
+		$user  = 'user' === $context ? Injellik_Identity::user_uuid() : null;
+		// A visitor who has already ordered does not see the products he bought: the API excludes them,
+		// with a call of his own. The other visitors share the cached answer.
+		$buyer = null === $user && Injellik_Config::get( 'hide_purchased' ) && Injellik_Identity::is_buyer() ? Injellik_Identity::user_uuid() : null;
+
+		$cache_key = implode( '|', array( $strategy, implode( ',', $product_ids ), (string) $user, (string) $buyer, $limit ) );
+		$ttl       = null !== $user || null !== $buyer ? 60 : (int) Injellik_Config::get( 'cache_ttl' );
 
 		// After a refusal of the API, the cache must not display blocks before the API accepts the shop again.
 		$cached = Injellik_Config::api_state() ? null : Injellik_Cache::get( $cache_key );
@@ -191,7 +195,7 @@ final class Injellik_Recommender {
 		}
 
 		try {
-			$skus = self::extract_skus( self::call_api( $strategy, $product_ids, $user, $limit ) );
+			$skus = self::extract_skus( self::call_api( $strategy, $product_ids, $user, $limit, $buyer ) );
 		} catch ( Injellik_Api_Exception $e ) {
 			if ( $e->is_access_denied() || $e->is_unavailable() ) {
 				// Suspended subscription, invalid key, or API unreachable a moment ago (error already
@@ -213,15 +217,27 @@ final class Injellik_Recommender {
 				$ids[] = (int) $sku;
 			}
 		}
-		Injellik_Cache::set( $cache_key, $ids, $ttl, null !== $user );
+		Injellik_Cache::set( $cache_key, $ids, $ttl, null !== $user || null !== $buyer );
 
 		return $ids;
 	}
 
-	private static function call_api( $strategy, array $product_ids, $user, $limit ) {
+	/**
+	 * @param string      $strategy    Strategy.
+	 * @param int[]       $product_ids Source products.
+	 * @param string|null $user        Visitor, for the "user" strategies.
+	 * @param int         $limit       Number of results.
+	 * @param string|null $buyer       Visitor whose purchases are excluded, for the other strategies.
+	 */
+	private static function call_api( $strategy, array $product_ids, $user, $limit, $buyer = null ) {
 		$client = Injellik_Api_Client::instance();
 		$query  = array( 'limit' => $limit );
-		$first  = $product_ids ? rawurlencode( (string) $product_ids[0] ) : '';
+		$single = array( 'limit' => $limit );
+		if ( null !== $buyer ) {
+			$query['user_uuid']  = $buyer;
+			$single['user_uuid'] = $buyer;
+		}
+		$first = $product_ids ? rawurlencode( (string) $product_ids[0] ) : '';
 		if ( count( $product_ids ) > 1 ) {
 			$query['item_sku'] = array_map( 'strval', array_slice( $product_ids, 1 ) );
 		}
@@ -232,9 +248,18 @@ final class Injellik_Recommender {
 			case 'bought':
 				return $client->get( '/api/recommendations/bought/' . $first, $query );
 			case 'similar':
-				return $client->get( '/api/related/' . $first, array( 'limit' => $limit ) );
+				return $client->get( '/api/related/' . $first, $single );
 			case 'personalized':
 				return $client->get( '/api/recommendations/user/' . rawurlencode( $user ), array( 'limit' => $limit ) );
+			case 'recently_viewed':
+				// The products of the page are not shown again.
+				return $client->get(
+					'/api/recommendations/recent/' . rawurlencode( $user ),
+					array(
+						'limit'    => $limit,
+						'item_sku' => array_map( 'strval', $product_ids ),
+					)
+				);
 			case 'predictive':
 				return $client->post(
 					'/api/recommendations/predictive',
@@ -244,9 +269,9 @@ final class Injellik_Recommender {
 					)
 				);
 			case 'most_viewed':
-				return $client->get( '/api/community-rankings/most-viewed', array( 'limit' => $limit ) );
+				return $client->get( '/api/community-rankings/most-viewed', $single );
 			case 'most_bought':
-				return $client->get( '/api/community-rankings/most-bought', array( 'limit' => $limit ) );
+				return $client->get( '/api/community-rankings/most-bought', $single );
 		}
 
 		return array();
@@ -323,6 +348,8 @@ final class Injellik_Recommender {
 			case 'personalized':
 			case 'predictive':
 				return __( 'Selected for you', 'injellik-recommendations' );
+			case 'recently_viewed':
+				return __( 'Recently viewed', 'injellik-recommendations' );
 			case 'most_viewed':
 				return __( 'Most viewed products', 'injellik-recommendations' );
 			case 'most_bought':

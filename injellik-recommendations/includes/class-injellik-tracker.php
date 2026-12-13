@@ -132,6 +132,7 @@ final class Injellik_Tracker {
 		if ( ! $order instanceof WC_Order || ! self::is_tracking_enabled() ) {
 			return;
 		}
+		Injellik_Identity::mark_buyer();
 		$order->update_meta_data( self::META_USER, Injellik_Identity::user_uuid() );
 		$order->update_meta_data( self::META_SESSION, Injellik_Identity::has_session() ? Injellik_Identity::session_uuid() : '' );
 		$order->save_meta_data();

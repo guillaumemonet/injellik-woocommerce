@@ -54,6 +54,7 @@ final class Injellik_Display {
 		$config = array( 'placement' => $key );
 		switch ( $key ) {
 			case 'product':
+			case 'recently_viewed':
 				if ( ! is_product() ) {
 					return '';
 				}

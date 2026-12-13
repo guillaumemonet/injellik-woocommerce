@@ -12,111 +12,115 @@ msgstr ""
 msgid "Block and shortcode settings"
 msgstr ""
 
-#: blocks/recommendations/editor.js:15 includes/admin/class-injellik-admin.php:773
+#: blocks/recommendations/editor.js:15 includes/admin/class-injellik-admin.php:776
 msgid "Home page"
 msgstr ""
 
-#: blocks/recommendations/editor.js:16 includes/admin/class-injellik-admin.php:769
+#: blocks/recommendations/editor.js:16 includes/admin/class-injellik-admin.php:771
 msgid "Product page"
 msgstr ""
 
-#: blocks/recommendations/editor.js:17 includes/admin/class-injellik-admin.php:770
+#: blocks/recommendations/editor.js:17 includes/admin/class-injellik-admin.php:772
 msgid "Cart"
 msgstr ""
 
-#: blocks/recommendations/editor.js:18 includes/admin/class-injellik-admin.php:771
+#: blocks/recommendations/editor.js:18 includes/admin/class-injellik-admin.php:773
 msgid "Order confirmation"
 msgstr ""
 
-#: blocks/recommendations/editor.js:19 includes/admin/class-injellik-admin.php:772
+#: blocks/recommendations/editor.js:19 includes/admin/class-injellik-admin.php:774
 msgid "Shop and category pages"
 msgstr ""
 
-#: blocks/recommendations/editor.js:23 includes/class-injellik-config.php:386
+#: blocks/recommendations/editor.js:20 blocks/recommendations/editor.js:31 includes/admin/class-injellik-admin.php:775 includes/class-injellik-config.php:413 includes/class-injellik-recommender.php:352
+msgid "Recently viewed"
+msgstr ""
+
+#: blocks/recommendations/editor.js:24 includes/class-injellik-config.php:388
 msgid "Viewed together"
 msgstr ""
 
-#: blocks/recommendations/editor.js:24 includes/class-injellik-config.php:391
+#: blocks/recommendations/editor.js:25 includes/class-injellik-config.php:393
 msgid "Bought together"
 msgstr ""
 
-#: blocks/recommendations/editor.js:25 includes/class-injellik-config.php:396 includes/class-injellik-recommender.php:322
+#: blocks/recommendations/editor.js:26 includes/class-injellik-config.php:398 includes/class-injellik-recommender.php:347
 msgid "Similar products"
 msgstr ""
 
-#: blocks/recommendations/editor.js:26 includes/class-injellik-config.php:401
+#: blocks/recommendations/editor.js:27 includes/class-injellik-config.php:403
 msgid "Personalized"
 msgstr ""
 
-#: blocks/recommendations/editor.js:27 includes/class-injellik-config.php:406
+#: blocks/recommendations/editor.js:28 includes/class-injellik-config.php:408
 msgid "Customers like you"
 msgstr ""
 
-#: blocks/recommendations/editor.js:28 includes/class-injellik-config.php:411
+#: blocks/recommendations/editor.js:29 includes/class-injellik-config.php:418
 msgid "Most viewed"
 msgstr ""
 
-#: blocks/recommendations/editor.js:29 includes/class-injellik-config.php:416 includes/class-injellik-recommender.php:329
+#: blocks/recommendations/editor.js:30 includes/class-injellik-config.php:423 includes/class-injellik-recommender.php:356
 msgid "Best sellers"
 msgstr ""
 
-#: blocks/recommendations/editor.js:32
+#: blocks/recommendations/editor.js:34
 msgid "Placement setting"
 msgstr ""
 
-#: blocks/recommendations/editor.js:43
+#: blocks/recommendations/editor.js:45
 msgid "Recommendations"
 msgstr ""
 
-#: blocks/recommendations/editor.js:45
+#: blocks/recommendations/editor.js:47
 msgid "Placement"
 msgstr ""
 
-#: blocks/recommendations/editor.js:46
+#: blocks/recommendations/editor.js:48
 msgid "The block uses the settings of this placement (Injellik > Settings > Blocks), unless you change them below."
 msgstr ""
 
-#: blocks/recommendations/editor.js:52 includes/admin/views/dashboard.php:125 includes/admin/views/placements-form.php:40
+#: blocks/recommendations/editor.js:54 includes/admin/views/dashboard.php:158 includes/admin/views/placements-form.php:40
 msgid "Strategy"
 msgstr ""
 
-#: blocks/recommendations/editor.js:58 includes/admin/views/placements-form.php:55
+#: blocks/recommendations/editor.js:60 includes/admin/views/placements-form.php:55
 msgid "Fallback"
 msgstr ""
 
-#: blocks/recommendations/editor.js:60 includes/admin/views/placements-form.php:57
+#: blocks/recommendations/editor.js:62 includes/admin/views/placements-form.php:57
 msgid "None"
 msgstr ""
 
-#: blocks/recommendations/editor.js:64 includes/admin/views/placements-form.php:65
+#: blocks/recommendations/editor.js:66 includes/admin/views/placements-form.php:65
 msgid "Products"
 msgstr ""
 
-#: blocks/recommendations/editor.js:65
+#: blocks/recommendations/editor.js:67
 msgid "0: setting of the placement."
 msgstr ""
 
-#: blocks/recommendations/editor.js:72 includes/admin/views/placements-form.php:70
+#: blocks/recommendations/editor.js:74 includes/admin/views/placements-form.php:70
 msgid "Title"
 msgstr ""
 
-#: blocks/recommendations/editor.js:78
+#: blocks/recommendations/editor.js:80
 msgid "Source products (ids)"
 msgstr ""
 
-#: blocks/recommendations/editor.js:79
+#: blocks/recommendations/editor.js:81
 msgid "Optional, separated by commas. By default: the product displayed, or the products of the cart or of the order."
 msgstr ""
 
-#: blocks/recommendations/editor.js:87 includes/class-injellik-privacy.php:23
+#: blocks/recommendations/editor.js:89 includes/class-injellik-privacy.php:23
 msgid "Injellik recommendations"
 msgstr ""
 
-#: blocks/recommendations/editor.js:91
+#: blocks/recommendations/editor.js:93
 msgid "products"
 msgstr ""
 
-#: blocks/recommendations/editor.js:95
+#: blocks/recommendations/editor.js:97
 msgid "The recommended products depend on each visitor: they are displayed on the site."
 msgstr ""
 
@@ -192,91 +196,95 @@ msgstr ""
 msgid "Connection successful."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:493
+#: includes/admin/class-injellik-admin.php:494
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:545
+#: includes/admin/class-injellik-admin.php:546
 msgid "%d product synchronised."
 msgid_plural "%d products synchronised."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-injellik-admin.php:547
+#: includes/admin/class-injellik-admin.php:548
 msgid "%1$d / %2$d products"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:586
+#: includes/admin/class-injellik-admin.php:587
 msgid "%d order imported."
 msgid_plural "%d orders imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-injellik-admin.php:588
+#: includes/admin/class-injellik-admin.php:589
 msgid "%1$d / %2$d orders"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:603
+#: includes/admin/class-injellik-admin.php:604
 msgid "%1$d sent, %2$d failed, %3$d pending"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:758
+#: includes/admin/class-injellik-admin.php:760
 msgid "Welcome"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:759 includes/admin/views/settings.php:16
+#: includes/admin/class-injellik-admin.php:761 includes/admin/views/settings.php:16
 msgid "Connection"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:760 includes/admin/views/dashboard.php:55 includes/admin/views/settings.php:55
+#: includes/admin/class-injellik-admin.php:762 includes/admin/views/dashboard.php:55 includes/admin/views/settings.php:55
 msgid "Catalog"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:761 includes/admin/views/settings.php:74
+#: includes/admin/class-injellik-admin.php:763 includes/admin/views/settings.php:74
 msgid "Order history"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:762 includes/admin/views/settings.php:17
+#: includes/admin/class-injellik-admin.php:764 includes/admin/views/settings.php:17
 msgid "Blocks"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:763
+#: includes/admin/class-injellik-admin.php:765
 msgid "Done"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:769
+#: includes/admin/class-injellik-admin.php:771
 msgid "Below the product summary, after the tabs."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:770
+#: includes/admin/class-injellik-admin.php:772
 msgid "Below the cart, computed from the products in the cart (classic cart and cart block)."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:771
+#: includes/admin/class-injellik-admin.php:773
 msgid "On the \"thank you\" page, computed from the products ordered."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:772
+#: includes/admin/class-injellik-admin.php:774
 msgid "Below the product list of the shop, categories and tags."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:773
+#: includes/admin/class-injellik-admin.php:775
+msgid "At the bottom of the product page, the products the visitor viewed before."
+msgstr ""
+
+#: includes/admin/class-injellik-admin.php:776
 msgid "Personalized selection, inserted with the block or the shortcode placement=\"home\"."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:774
+#: includes/admin/class-injellik-admin.php:777
 msgid "Block and shortcode"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:774
+#: includes/admin/class-injellik-admin.php:777
 msgid "Settings of the Injellik blocks and shortcodes that do not name a placement."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:799
+#: includes/admin/class-injellik-admin.php:802
 msgid "Not configured."
 msgstr ""
 
-#: includes/admin/views/api-state.php:18 includes/class-injellik-config.php:313
+#: includes/admin/views/api-state.php:18 includes/class-injellik-config.php:314
 msgid "Your Injellik subscription is suspended."
 msgstr ""
 
@@ -292,7 +300,7 @@ msgstr ""
 msgid "Manage my subscription"
 msgstr ""
 
-#: includes/admin/views/api-state.php:32 includes/class-injellik-config.php:316
+#: includes/admin/views/api-state.php:32 includes/class-injellik-config.php:317
 msgid "Invalid or revoked licence key."
 msgstr ""
 
@@ -356,15 +364,15 @@ msgstr ""
 msgid "Save and continue"
 msgstr ""
 
-#: includes/admin/views/connection-form.php:80 includes/admin/views/placements-form.php:82 includes/admin/views/settings.php:253
+#: includes/admin/views/connection-form.php:80 includes/admin/views/placements-form.php:82 includes/admin/views/settings.php:254
 msgid "Save"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:17 includes/admin/views/dashboard.php:154
+#: includes/admin/views/dashboard.php:17 includes/admin/views/dashboard.php:187
 msgid "sent"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:18 includes/admin/views/dashboard.php:155
+#: includes/admin/views/dashboard.php:18 includes/admin/views/dashboard.php:188
 msgid "pending"
 msgstr ""
 
@@ -420,119 +428,151 @@ msgstr ""
 msgid "%d orders imported"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:72
-msgid "Last error (%s):"
+#: includes/admin/views/dashboard.php:73
+msgid "Sales from the recommendations"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:75
+msgid "%d days"
 msgstr ""
 
 #: includes/admin/views/dashboard.php:79
+msgid "Revenue"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:82
+msgid "%s %% of the tracked sales"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:85
+msgid "Orders"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:88
+msgid "out of %s"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:91
+msgid "Products sold"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:97
+msgid "A sale comes from the recommendations when the customer clicked the product in an Injellik block in the %d days before the order. Revenue at the catalog price."
+msgstr ""
+
+#: includes/admin/views/dashboard.php:105
+msgid "Last error (%s):"
+msgstr ""
+
+#: includes/admin/views/dashboard.php:112
 msgid "Dismiss"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:87
+#: includes/admin/views/dashboard.php:120
 msgid "Tracked activity"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:89
+#: includes/admin/views/dashboard.php:122
 msgid "%1$s events, %2$d days"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:92
+#: includes/admin/views/dashboard.php:125
 msgid "Events per day"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:113
+#: includes/admin/views/dashboard.php:146
 msgid "No events yet. Visit a product page of your shop to record a first view."
 msgstr ""
 
-#: includes/admin/views/dashboard.php:120 includes/admin/views/settings.php:47
+#: includes/admin/views/dashboard.php:153 includes/admin/views/settings.php:47
 msgid "Recommendation blocks"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:120
+#: includes/admin/views/dashboard.php:153
 msgid "30 days"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:124
+#: includes/admin/views/dashboard.php:157
 msgid "Block"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:126
+#: includes/admin/views/dashboard.php:159
 msgid "Impressions"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:127
+#: includes/admin/views/dashboard.php:160
 msgid "Clicks"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:128
+#: includes/admin/views/dashboard.php:161
 msgid "CTR"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:137
+#: includes/admin/views/dashboard.php:170
 msgid "disabled"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:152
+#: includes/admin/views/dashboard.php:185
 msgid "Event queue"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:156
+#: includes/admin/views/dashboard.php:189
 msgid "in error"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:162
+#: includes/admin/views/dashboard.php:195
 msgid "Send now"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:168
+#: includes/admin/views/dashboard.php:201
 msgid "Retry the errors"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:174
+#: includes/admin/views/dashboard.php:207
 msgid "Latest errors"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:194 includes/class-injellik-recommender.php:327
+#: includes/admin/views/dashboard.php:227 includes/class-injellik-recommender.php:354
 msgid "Most viewed products"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:195
+#: includes/admin/views/dashboard.php:228
 msgid "Most ordered products"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:199
+#: includes/admin/views/dashboard.php:232
 msgid "30 days, from Injellik"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:220
+#: includes/admin/views/dashboard.php:253
 msgid "No data yet."
 msgstr ""
 
-#: includes/admin/views/dashboard.php:228
+#: includes/admin/views/dashboard.php:261
 msgid "Latest events"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:233
+#: includes/admin/views/dashboard.php:266
 msgid "Date"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:234
+#: includes/admin/views/dashboard.php:267
 msgid "Action"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:235
+#: includes/admin/views/dashboard.php:268
 msgid "Product"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:236
+#: includes/admin/views/dashboard.php:269
 msgid "Visitor"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:237
+#: includes/admin/views/dashboard.php:270
 msgid "Status"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:258
+#: includes/admin/views/dashboard.php:291
 msgid "No events yet."
 msgstr ""
 
@@ -922,42 +962,50 @@ msgid "Hide the out-of-stock products (the products on backorder stay)"
 msgstr ""
 
 #: includes/admin/views/settings.php:246
-msgid "Ignore the bots (user agent filter)"
+msgid "Do not recommend to a customer the products he has already bought"
 msgstr ""
 
 #: includes/admin/views/settings.php:247
-msgid "Send a product to Injellik when it is saved"
+msgid "Ignore the bots (user agent filter)"
 msgstr ""
 
 #: includes/admin/views/settings.php:248
+msgid "Send a product to Injellik when it is saved"
+msgstr ""
+
+#: includes/admin/views/settings.php:249
 msgid "Synchronise the whole catalog every night"
 msgstr ""
 
-#: includes/class-injellik-config.php:387
+#: includes/class-injellik-config.php:389
 msgid "Products viewed in the same sessions as the current product(s)."
 msgstr ""
 
-#: includes/class-injellik-config.php:392
+#: includes/class-injellik-config.php:394
 msgid "Products ordered with the current product(s)."
 msgstr ""
 
-#: includes/class-injellik-config.php:397
+#: includes/class-injellik-config.php:399
 msgid "Products with close categories, brand and price."
 msgstr ""
 
-#: includes/class-injellik-config.php:402
+#: includes/class-injellik-config.php:404
 msgid "Based on the recent activity of the visitor."
 msgstr ""
 
-#: includes/class-injellik-config.php:407
+#: includes/class-injellik-config.php:409
 msgid "What customers with similar purchases also bought."
 msgstr ""
 
-#: includes/class-injellik-config.php:412
+#: includes/class-injellik-config.php:414
+msgid "Products the visitor viewed recently, the most recent first, without those bought."
+msgstr ""
+
+#: includes/class-injellik-config.php:419
 msgid "Most viewed products over the last 30 days."
 msgstr ""
 
-#: includes/class-injellik-config.php:417
+#: includes/class-injellik-config.php:424
 msgid "Most ordered products over the last 30 days."
 msgstr ""
 
@@ -977,19 +1025,19 @@ msgstr ""
 msgid "To recommend products, this shop records the products you view, add to your cart, order and rate, and sends them to Injellik (Web-Nest), its recommendation service. You are identified by a pseudonymous identifier: a random identifier stored in the injellik_vid cookie, or a hash of your customer account. Your name, e-mail address, postal address and IP address are never sent. The injellik_sid cookie identifies your visit and expires after 30 minutes of inactivity."
 msgstr ""
 
-#: includes/class-injellik-recommender.php:318
+#: includes/class-injellik-recommender.php:343
 msgid "Customers who viewed this product also viewed"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:320
+#: includes/class-injellik-recommender.php:345
 msgid "Frequently bought together"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:325
+#: includes/class-injellik-recommender.php:350
 msgid "Selected for you"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:332
+#: includes/class-injellik-recommender.php:359
 msgid "You may also like"
 msgstr ""
 

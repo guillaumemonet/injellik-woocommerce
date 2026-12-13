@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0] - 2026-12-13
+
+Demande l'API Injellik du 13 décembre 2026 (route `/api/recommendations/recent`, paramètre `user_uuid`, route `/api/stats/attribution`). Avec une API plus ancienne, le bloc « Vus récemment » reste vide et la carte des ventes n'est pas affichée ; le reste fonctionne.
+
+### Ajouté
+- **Vus récemment** : nouvelle stratégie et nouvel emplacement, en bas de la fiche produit (désactivé par défaut). Les produits consultés par le visiteur, du plus récent au plus ancien, sans le produit de la page ni ceux qu'il a achetés. Aussi disponible pour le bloc, le code court et la fonction PHP (`strategy="recently_viewed"`).
+- **Pas de recommandation de produits déjà achetés** (option « Ne pas recommander à un client les produits qu'il a déjà achetés », activée par défaut). Elle concerne les clients qui ont déjà commandé : client connecté avec au moins une commande, ou navigateur passé par le paiement (cookie `injellik_buyer`). Pour eux, l'appel à l'API exclut leurs achats et la réponse est mise en cache 60 secondes pour eux seuls ; les autres visiteurs partagent toujours le cache commun.
+- **Ventes issues des recommandations** dans le tableau de bord, sur 30 jours : chiffre d'affaires, part des ventes suivies, commandes et produits vendus. Une vente est issue des recommandations quand le client avait cliqué le produit dans un bloc Injellik dans les 7 jours précédant la commande (chiffre d'affaires au prix catalogue). Mis en cache 10 minutes.
+
 ## [1.1.0] - 2026-12-13
 
 Report des correctifs des versions 2.1.1 et 2.1.2 du [module PrestaShop](https://github.com/guillaumemonet/injellik-prestashop).

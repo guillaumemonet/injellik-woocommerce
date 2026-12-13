@@ -65,6 +65,39 @@ $injellik_status = array(
 		</div>
 	</div>
 
+	<?php /* --- Sales from the recommendations --- */ ?>
+	<?php if ( $injellik['attribution'] ) : ?>
+		<?php $injellik_sales = $injellik['attribution']; ?>
+		<div class="injellik-card injellik-attribution">
+			<h2>
+				<?php esc_html_e( 'Sales from the recommendations', 'injellik-recommendations' ); ?>
+				<?php /* translators: %d: number of days */ ?>
+				<span class="injellik-badge"><?php echo esc_html( sprintf( __( '%d days', 'injellik-recommendations' ), $injellik['days'] ) ); ?></span>
+			</h2>
+			<div class="injellik-kpis">
+				<div class="injellik-kpi<?php echo $injellik_sales['purchases'] ? ' is-ok' : ''; ?>">
+					<span class="injellik-kpi__label"><?php esc_html_e( 'Revenue', 'injellik-recommendations' ); ?></span>
+					<span class="injellik-kpi__value"><?php echo wp_kses_post( wc_price( $injellik_sales['revenue'] ) ); ?></span>
+					<?php /* translators: %s: percentage */ ?>
+					<span class="injellik-kpi__help"><?php echo esc_html( sprintf( __( '%s %% of the tracked sales', 'injellik-recommendations' ), number_format_i18n( $injellik_sales['share'], 1 ) ) ); ?></span>
+				</div>
+				<div class="injellik-kpi">
+					<span class="injellik-kpi__label"><?php esc_html_e( 'Orders', 'injellik-recommendations' ); ?></span>
+					<span class="injellik-kpi__value"><?php echo esc_html( number_format_i18n( $injellik_sales['orders'] ) ); ?></span>
+					<?php /* translators: %s: number of orders */ ?>
+					<span class="injellik-kpi__help"><?php echo esc_html( sprintf( __( 'out of %s', 'injellik-recommendations' ), number_format_i18n( $injellik_sales['total_orders'] ) ) ); ?></span>
+				</div>
+				<div class="injellik-kpi">
+					<span class="injellik-kpi__label"><?php esc_html_e( 'Products sold', 'injellik-recommendations' ); ?></span>
+					<span class="injellik-kpi__value"><?php echo esc_html( number_format_i18n( $injellik_sales['purchases'] ) ); ?></span>
+					<span class="injellik-kpi__help">&nbsp;</span>
+				</div>
+			</div>
+			<?php /* translators: %d: number of days */ ?>
+			<p class="description"><?php echo esc_html( sprintf( __( 'A sale comes from the recommendations when the customer clicked the product in an Injellik block in the %d days before the order. Revenue at the catalog price.', 'injellik-recommendations' ), $injellik_sales['window_days'] ) ); ?></p>
+		</div>
+	<?php endif; ?>
+
 	<?php if ( $injellik['last_error'] ) : ?>
 		<div class="notice notice-warning inline injellik-last-error">
 			<p>

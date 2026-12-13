@@ -42,14 +42,14 @@ C'est le pendant du [module PrestaShop](https://github.com/guillaumemonet/injell
 ## Fonctionnalités
 
 - **Assistant d'installation** en six étapes : connexion, synchronisation du catalogue, import de l'historique de commandes, choix des blocs.
-- **Emplacements prêts à l'emploi** : fiche produit, panier (classique et bloc Panier), page de remerciement, boutique et catégories, plus la page d'accueil et n'importe quelle page avec le bloc ou le shortcode.
-- **Sept stratégies** : consultés ensemble, achetés ensemble, produits similaires, personnalisées, clients similaires, les plus consultés, meilleures ventes. Chaque bloc a une stratégie de repli tant qu'Injellik apprend encore.
+- **Emplacements prêts à l'emploi** : fiche produit, vus récemment, panier (classique et bloc Panier), page de remerciement, boutique et catégories, plus la page d'accueil et n'importe quelle page avec le bloc ou le shortcode.
+- **Huit stratégies** : consultés ensemble, achetés ensemble, produits similaires, personnalisées, clients similaires, vus récemment, les plus consultés, meilleures ventes. Chaque bloc a une stratégie de repli tant qu'Injellik apprend encore. Un client ne se voit pas recommander ce qu'il a déjà acheté.
 - **Intégration libre** : bloc Gutenberg « Recommandations Injellik », shortcode `[injellik_recommendations]`, fonction PHP, template surchargeable par le thème.
 - **Compatible thèmes blocs et thèmes classiques** (testé avec Twenty Twenty-Five), HPOS et blocs Panier / Commande.
 - **Compatible avec les caches de page** (WP Rocket, LiteSpeed, Varnish…) : les blocs se chargent après la page, et les consultations sont signalées par le navigateur. La page elle-même ne pose aucun cookie.
 - **Aucun impact sur les performances** : les événements passent par une file locale et partent après la réponse, par lots (un seul appel à l'API pour 500 événements).
 - **Résilient** : une API lente ou indisponible, ou un abonnement suspendu, ne ralentit ni ne casse jamais la boutique, y compris la validation des commandes. Les événements sont renvoyés automatiquement.
-- **Page de suivi** : état de l'API, activité, taux de clic par bloc, file d'événements, produits phares.
+- **Page de suivi** : état de l'API, ventes issues des recommandations, activité, taux de clic par bloc, file d'événements, produits phares.
 - **Respect de la vie privée** : identifiants pseudonymes, aucune donnée personnelle ne quitte la boutique ; texte pour la politique de confidentialité et effacement des données RGPD (Outils > Effacer les données personnelles).
 - **WP-CLI** : `wp injellik status | flush | sync-catalog | import-orders`.
 - **Multisite** (une clé de licence par site) ; interface en français et en anglais.
@@ -104,6 +104,7 @@ L'assistant vous guide en six étapes. L'extension ajoute le menu **Injellik**, 
 | Fiche produit | `woocommerce_after_single_product_summary` | produit affiché | ✅ consultés ensemble → similaires |
 | Panier | `woocommerce_after_cart`, et après le bloc Panier | produits du panier | ✅ achetés ensemble → meilleures ventes |
 | Confirmation de commande | `woocommerce_thankyou` | produits commandés | ✅ achetés ensemble → personnalisées |
+| Vus récemment | `woocommerce_after_single_product` | historique du visiteur | ❌ vus récemment |
 | Boutique et catégories | `woocommerce_after_shop_loop` | historique du visiteur | ❌ personnalisées → les plus consultés |
 | Page d'accueil | bloc ou shortcode `placement="home"` | historique du visiteur | personnalisées → les plus consultés |
 | Bloc et shortcode | bloc ou shortcode sans emplacement | produit affiché, panier ou commande | personnalisées → les plus consultés |
@@ -121,6 +122,7 @@ Sur un thème blocs, WooCommerce appelle ces crochets autour des blocs de ses te
 | `similar` | Produits similaires | catégories, étiquettes, marque et prix proches | `GET /api/related/{sku}` |
 | `personalized` | Personnalisées | d'après l'activité récente du visiteur | `GET /api/recommendations/user/{uuid}` |
 | `predictive` | Clients similaires | ce qu'ont acheté les clients aux achats proches | `POST /api/recommendations/predictive` |
+| `recently_viewed` | Vus récemment | produits consultés par le visiteur, du plus récent au plus ancien | `GET /api/recommendations/recent/{uuid}` |
 | `most_viewed` | Les plus consultés | 30 derniers jours | `GET /api/community-rankings/most-viewed` |
 | `most_bought` | Meilleures ventes | 30 derniers jours | `GET /api/community-rankings/most-bought` |
 
@@ -128,7 +130,8 @@ L'extension complète la liste avec la stratégie de repli si la première ne re
 
 - les produits sources ;
 - les produits non publiés, protégés par mot de passe ou masqués du catalogue ;
-- les produits en rupture de stock (option ; les produits en réapprovisionnement restent).
+- les produits en rupture de stock (option ; les produits en réapprovisionnement restent) ;
+- pour un client qui a déjà commandé, les produits qu'il a achetés (option, activée par défaut). L'API les exclut : l'appel lui est propre et sa réponse est mise en cache 60 secondes pour lui seul, les autres visiteurs partagent le cache commun. « Personnalisées », « Clients similaires » et « Vus récemment » les excluent toujours.
 
 ### Bloc et shortcode
 
@@ -257,6 +260,7 @@ wp injellik import-orders --since=2025-01-01    # import de l'historique (repren
 <p align="center"><img src="docs/screenshots/dashboard.png" alt="Page de suivi" width="860"></p>
 
 - **Santé** : connexion et latence de l'API, événements des dernières 24 h, état du catalogue, dernier passage des tâches de fond, dernière erreur.
+- **Ventes issues des recommandations** (30 jours) : chiffre d'affaires, part des ventes suivies, commandes et produits vendus. Une vente compte quand le client avait cliqué le produit dans un bloc Injellik dans les 7 jours précédant la commande (prix catalogue).
 - **Activité suivie** : événements par jour et par type sur 30 jours.
 - **Blocs de recommandations** : affichages, clics et taux de clic par emplacement.
 - **File d'événements** : envoyés, en attente, en erreur, avec deux boutons (envoyer maintenant, renvoyer les erreurs).

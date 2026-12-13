@@ -16,7 +16,8 @@
     { value: 'product', label: __('Product page', 'injellik-recommendations') },
     { value: 'cart', label: __('Cart', 'injellik-recommendations') },
     { value: 'order_confirmation', label: __('Order confirmation', 'injellik-recommendations') },
-    { value: 'category', label: __('Shop and category pages', 'injellik-recommendations') }
+    { value: 'category', label: __('Shop and category pages', 'injellik-recommendations') },
+    { value: 'recently_viewed', label: __('Recently viewed', 'injellik-recommendations') }
   ];
 
   var strategies = [
@@ -26,7 +27,8 @@
     { value: 'personalized', label: __('Personalized', 'injellik-recommendations') },
     { value: 'predictive', label: __('Customers like you', 'injellik-recommendations') },
     { value: 'most_viewed', label: __('Most viewed', 'injellik-recommendations') },
-    { value: 'most_bought', label: __('Best sellers', 'injellik-recommendations') }
+    { value: 'most_bought', label: __('Best sellers', 'injellik-recommendations') },
+    { value: 'recently_viewed', label: __('Recently viewed', 'injellik-recommendations') }
   ];
 
   var fromPlacement = __('Placement setting', 'injellik-recommendations');

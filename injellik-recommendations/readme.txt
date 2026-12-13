@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,11 @@ Insert the "Injellik recommendations" block, or the shortcode `[injellik_recomme
 Copy `templates/recommendations.php` to `yourtheme/injellik-recommendations/recommendations.php`.
 
 == Changelog ==
+
+= 1.2.0 =
+* New "Recently viewed" placement and strategy, at the bottom of the product page (disabled by default).
+* A customer who has already ordered is no longer recommended the products he bought (option, enabled by default).
+* Dashboard: sales from the recommendations (revenue, orders, share of the tracked sales) over 30 days.
 
 = 1.1.0 =
 * An unreachable API no longer slows down the shop: after a network error or an overloaded API, the shop stops calling it for 60 seconds.

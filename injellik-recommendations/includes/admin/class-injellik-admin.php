@@ -452,6 +452,7 @@ final class Injellik_Admin {
 			'cache_ttl'         => max( 0, min( 86400, isset( $_POST['cache_ttl'] ) ? (int) $_POST['cache_ttl'] : 900 ) ),
 			'columns'           => max( 1, min( 6, isset( $_POST['columns'] ) ? (int) $_POST['columns'] : 4 ) ),
 			'hide_out_of_stock' => ! empty( $_POST['hide_out_of_stock'] ),
+			'hide_purchased'    => ! empty( $_POST['hide_purchased'] ),
 			'exclude_bots'      => ! empty( $_POST['exclude_bots'] ),
 			'auto_sync'         => ! empty( $_POST['auto_sync'] ),
 			'nightly_catalog'   => ! empty( $_POST['nightly_catalog'] ),
@@ -701,6 +702,7 @@ final class Injellik_Admin {
 				'colors'    => self::ACTION_COLORS,
 				'blocks'    => self::blocks( Injellik_Stats::by_placement( $days ) ),
 				'rankings'  => self::rankings(),
+				'attribution' => self::attribution( $days ),
 				'problems'  => Injellik_Stats::recent_events( 10, true ),
 				'recent'    => Injellik_Stats::recent_events( 15 ),
 			)
@@ -770,6 +772,7 @@ final class Injellik_Admin {
 			'cart'               => array( __( 'Cart', 'injellik-recommendations' ), __( 'Below the cart, computed from the products in the cart (classic cart and cart block).', 'injellik-recommendations' ) ),
 			'order_confirmation' => array( __( 'Order confirmation', 'injellik-recommendations' ), __( 'On the "thank you" page, computed from the products ordered.', 'injellik-recommendations' ) ),
 			'category'           => array( __( 'Shop and category pages', 'injellik-recommendations' ), __( 'Below the product list of the shop, categories and tags.', 'injellik-recommendations' ) ),
+			'recently_viewed'    => array( __( 'Recently viewed', 'injellik-recommendations' ), __( 'At the bottom of the product page, the products the visitor viewed before.', 'injellik-recommendations' ) ),
 			'home'               => array( __( 'Home page', 'injellik-recommendations' ), __( 'Personalized selection, inserted with the block or the shortcode placement="home".', 'injellik-recommendations' ) ),
 			'custom'             => array( __( 'Block and shortcode', 'injellik-recommendations' ), __( 'Settings of the Injellik blocks and shortcodes that do not name a placement.', 'injellik-recommendations' ) ),
 		);
@@ -904,6 +907,39 @@ final class Injellik_Admin {
 	/**
 	 * Most viewed and most bought products of the last 30 days, according to the API.
 	 */
+	/**
+	 * Sales coming from the recommendations (GET /api/stats/attribution), cached 10 minutes.
+	 *
+	 * @return array{purchases: int, orders: int, revenue: float, total_orders: int, total_revenue: float, share: float, window_days: int}|null
+	 */
+	private static function attribution( $days ) {
+		if ( ! Injellik_Config::is_configured() || Injellik_Config::is_api_blocked() ) {
+			return null;
+		}
+		$cached = get_transient( 'injellik_attribution' );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+		try {
+			$data = Injellik_Api_Client::instance()->get( '/api/stats/attribution', array( 'days' => (int) $days ) );
+		} catch ( Injellik_Api_Exception $e ) {
+			// API without the route (older version) or unreachable: the card is not displayed.
+			return null;
+		}
+		$result          = array(
+			'purchases'     => isset( $data['purchases'] ) ? (int) $data['purchases'] : 0,
+			'orders'        => isset( $data['orders'] ) ? (int) $data['orders'] : 0,
+			'revenue'       => isset( $data['revenue'] ) ? (float) $data['revenue'] : 0.0,
+			'total_orders'  => isset( $data['total_orders'] ) ? (int) $data['total_orders'] : 0,
+			'total_revenue' => isset( $data['total_revenue'] ) ? (float) $data['total_revenue'] : 0.0,
+			'window_days'   => isset( $data['window_days'] ) ? (int) $data['window_days'] : 7,
+		);
+		$result['share'] = $result['total_revenue'] > 0 ? 100 * $result['revenue'] / $result['total_revenue'] : 0.0;
+		set_transient( 'injellik_attribution', $result, 10 * MINUTE_IN_SECONDS );
+
+		return $result;
+	}
+
 	private static function rankings() {
 		$result = array(
 			'most_viewed_items' => array(),

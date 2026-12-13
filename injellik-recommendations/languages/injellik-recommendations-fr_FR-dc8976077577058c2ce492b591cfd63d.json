@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-12-13 10:29+0000",
+    "translation-revision-date": "2026-12-13 11:13+0000",
     "generator": "bin/i18n.php",
     "domain": "messages",
     "locale_data": {
@@ -26,6 +26,9 @@
             ],
             "Shop and category pages": [
                 "Boutique et catégories"
+            ],
+            "Recently viewed": [
+                "Vus récemment"
             ],
             "Viewed together": [
                 "Consultés ensemble"

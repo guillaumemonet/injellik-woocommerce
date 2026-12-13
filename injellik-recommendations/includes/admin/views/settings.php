@@ -243,6 +243,7 @@ $injellik_t = array(
 						<td>
 							<fieldset>
 								<label><input type="checkbox" name="hide_out_of_stock" value="1"<?php checked( $injellik_o['hide_out_of_stock'] ); ?>> <?php esc_html_e( 'Hide the out-of-stock products (the products on backorder stay)', 'injellik-recommendations' ); ?></label><br>
+								<label><input type="checkbox" name="hide_purchased" value="1"<?php checked( $injellik_o['hide_purchased'] ); ?>> <?php esc_html_e( 'Do not recommend to a customer the products he has already bought', 'injellik-recommendations' ); ?></label><br>
 								<label><input type="checkbox" name="exclude_bots" value="1"<?php checked( $injellik_o['exclude_bots'] ); ?>> <?php esc_html_e( 'Ignore the bots (user agent filter)', 'injellik-recommendations' ); ?></label><br>
 								<label><input type="checkbox" name="auto_sync" value="1"<?php checked( $injellik_o['auto_sync'] ); ?>> <?php esc_html_e( 'Send a product to Injellik when it is saved', 'injellik-recommendations' ); ?></label><br>
 								<label><input type="checkbox" name="nightly_catalog" value="1"<?php checked( $injellik_o['nightly_catalog'] ); ?>> <?php esc_html_e( 'Synchronise the whole catalog every night', 'injellik-recommendations' ); ?></label>

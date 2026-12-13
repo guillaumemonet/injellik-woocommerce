@@ -21,6 +21,7 @@ final class Injellik_Identity {
 
 	const COOKIE_VISITOR = 'injellik_vid';
 	const COOKIE_SESSION = 'injellik_sid';
+	const COOKIE_BUYER   = 'injellik_buyer';
 	const SESSION_IDLE   = 1800;
 
 	/** @var bool the visitor id has been created by the current request */
@@ -52,6 +53,27 @@ final class Injellik_Identity {
 		}
 
 		return ! self::$new_visitor && (bool) preg_match( '/^v-[0-9a-f-]{36}$/', self::cookie( self::COOKIE_VISITOR ) );
+	}
+
+	/**
+	 * True when the visitor has already ordered: logged-in customer with orders, or browser that went through
+	 * the checkout. Only these visitors get recommendations without the products they bought (a per-visitor
+	 * call), the others share the cached answers.
+	 */
+	public static function is_buyer() {
+		$id = get_current_user_id();
+		if ( $id && function_exists( 'wc_get_customer_order_count' ) && wc_get_customer_order_count( $id ) > 0 ) {
+			return true;
+		}
+
+		return '1' === self::cookie( self::COOKIE_BUYER );
+	}
+
+	/**
+	 * Remembers that the browser placed an order (see is_buyer()).
+	 */
+	public static function mark_buyer() {
+		self::set_cookie( self::COOKIE_BUYER, '1', time() + YEAR_IN_SECONDS );
 	}
 
 	/**

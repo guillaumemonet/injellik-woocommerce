@@ -65,6 +65,7 @@ final class Injellik_Config {
 			'cache_ttl'         => 900,
 			'columns'           => 4,
 			'hide_out_of_stock' => true,
+			'hide_purchased'    => true,
 			'exclude_bots'      => true,
 			'auto_sync'         => true,
 			'nightly_catalog'   => true,
@@ -365,13 +366,14 @@ final class Injellik_Config {
 	 */
 	public static function strategies() {
 		return array(
-			'viewed'       => array( 'context' => 'items' ),
-			'bought'       => array( 'context' => 'items' ),
-			'similar'      => array( 'context' => 'items' ),
-			'personalized' => array( 'context' => 'user' ),
-			'predictive'   => array( 'context' => 'user' ),
-			'most_viewed'  => array( 'context' => 'none' ),
-			'most_bought'  => array( 'context' => 'none' ),
+			'viewed'          => array( 'context' => 'items' ),
+			'bought'          => array( 'context' => 'items' ),
+			'similar'         => array( 'context' => 'items' ),
+			'personalized'    => array( 'context' => 'user' ),
+			'predictive'      => array( 'context' => 'user' ),
+			'recently_viewed' => array( 'context' => 'user' ),
+			'most_viewed'     => array( 'context' => 'none' ),
+			'most_bought'     => array( 'context' => 'none' ),
 		);
 	}
 
@@ -405,6 +407,11 @@ final class Injellik_Config {
 			'predictive'   => array(
 				'label'   => __( 'Customers like you', 'injellik-recommendations' ),
 				'help'    => __( 'What customers with similar purchases also bought.', 'injellik-recommendations' ),
+				'context' => 'user',
+			),
+			'recently_viewed' => array(
+				'label'   => __( 'Recently viewed', 'injellik-recommendations' ),
+				'help'    => __( 'Products the visitor viewed recently, the most recent first, without those bought.', 'injellik-recommendations' ),
 				'context' => 'user',
 			),
 			'most_viewed'  => array(
@@ -461,6 +468,15 @@ final class Injellik_Config {
 				'enabled'  => false,
 				'strategy' => 'personalized',
 				'fallback' => 'most_viewed',
+				'limit'    => 4,
+				'title'    => '',
+			),
+			'recently_viewed'    => array(
+				'hook'     => 'woocommerce_after_single_product',
+				'priority' => 30,
+				'enabled'  => false,
+				'strategy' => 'recently_viewed',
+				'fallback' => '',
 				'limit'    => 4,
 				'title'    => '',
 			),
