@@ -17,6 +17,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * When the API refuses the shop (403 "tenant_suspended", or 401 with a licence key), the state is stored
  * and the client stops calling the API for Injellik_Config::STATE_RETRY_DELAY seconds.
+ *
+ * After a network error, a timeout or an overloaded API (429, 502, 503, 504), the requests of the shop
+ * stop calling the API for Injellik_Config::UNAVAILABLE_DELAY seconds; then a single request tries again.
+ * The administration and WP-CLI still call it, to show the real error.
  */
 class Injellik_Api_Client {
 
@@ -182,11 +186,20 @@ class Injellik_Api_Client {
 
 		$state = $this->persist ? Injellik_Config::api_state() : null;
 		if ( $state ) {
-			if ( Injellik_Config::is_api_blocked() ) {
+			if ( Injellik_Config::is_api_refused() ) {
 				throw self::refusal( $state['reason'] );
 			}
 			// This request is the new attempt: the concurrent ones keep waiting.
 			Injellik_Config::touch_api_state();
+		}
+
+		$unavailable = $this->persist ? Injellik_Config::api_unavailable_until() : 0;
+		if ( $unavailable && Injellik_Config::is_shop_request() ) {
+			if ( $unavailable > time() ) {
+				throw new Injellik_Api_Exception( 'The Injellik API was unreachable a moment ago: not called before ' . wp_date( 'H:i:s', $unavailable ) . '.', 0, Injellik_Api_Exception::ERROR_UNAVAILABLE );
+			}
+			// This request is the new attempt: the concurrent ones keep not calling the API meanwhile.
+			Injellik_Config::mark_api_unavailable( $this->timeout + 1 );
 		}
 
 		try {
@@ -195,11 +208,20 @@ class Injellik_Api_Client {
 			if ( $this->persist && $e->is_access_denied() ) {
 				Injellik_Config::set_api_state( $e->is_suspended() ? Injellik_Config::STATE_SUSPENDED : Injellik_Config::STATE_INVALID_KEY );
 			}
+			if ( $this->persist && $e->is_outage() ) {
+				Injellik_Config::mark_api_unavailable( Injellik_Config::UNAVAILABLE_DELAY );
+			} elseif ( $unavailable ) {
+				// The API answered (even with an error): it is reachable again.
+				Injellik_Config::clear_api_unavailable();
+			}
 			throw $e;
 		}
 
 		if ( $state ) {
 			Injellik_Config::clear_api_state();
+		}
+		if ( $unavailable ) {
+			Injellik_Config::clear_api_unavailable();
 		}
 
 		return $data;

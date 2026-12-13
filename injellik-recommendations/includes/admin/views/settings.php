@@ -112,11 +112,11 @@ $injellik_t = array(
 			<?php endif; ?>
 			<p><?php esc_html_e( 'Server cron (optional, recommended when WP-Cron is disabled or the site has little traffic):', 'injellik-recommendations' ); ?></p>
 			<div class="injellik-copy">
-				<input type="text" readonly class="large-text code js-injellik-copy-source" value="*/10 * * * * curl -s &quot;<?php echo esc_attr( $injellik['cron_url'] ); ?>&quot; &gt; /dev/null">
+				<input type="text" readonly class="large-text code js-injellik-copy-source" value="*/10 * * * * curl -s -H &quot;X-Injellik-Token: <?php echo esc_attr( $injellik['cron_token'] ); ?>&quot; &quot;<?php echo esc_attr( $injellik['cron_url'] ); ?>&quot; &gt; /dev/null">
 				<button type="button" class="button js-injellik-copy"><?php esc_html_e( 'Copy', 'injellik-recommendations' ); ?></button>
 			</div>
 			<div class="injellik-copy">
-				<input type="text" readonly class="large-text code js-injellik-copy-source" value="30 2 * * * curl -s &quot;<?php echo esc_attr( $injellik['cron_catalog_url'] ); ?>&quot; &gt; /dev/null">
+				<input type="text" readonly class="large-text code js-injellik-copy-source" value="30 2 * * * curl -s -H &quot;X-Injellik-Token: <?php echo esc_attr( $injellik['cron_token'] ); ?>&quot; &quot;<?php echo esc_attr( $injellik['cron_catalog_url'] ); ?>&quot; &gt; /dev/null">
 				<button type="button" class="button js-injellik-copy"><?php esc_html_e( 'Copy', 'injellik-recommendations' ); ?></button>
 			</div>
 			<p><?php esc_html_e( 'With WP-CLI:', 'injellik-recommendations' ); ?> <code>wp injellik flush</code> · <code>wp injellik sync-catalog</code> · <code>wp injellik import-orders --since=2025-01-01</code> · <code>wp injellik status</code></p>
@@ -193,6 +193,7 @@ $injellik_t = array(
 						<td>
 							<input type="url" id="injellik-adv-url" name="api_url" class="regular-text code" value="<?php echo esc_attr( $injellik['connection']['url'] ); ?>" placeholder="<?php echo esc_attr( $injellik['connection']['default_url'] ); ?>">
 							<p class="description"><?php esc_html_e( 'Only change it when Web-Nest asks you to.', 'injellik-recommendations' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Changing this address clears the stored licence key and password: enter them again in the Connection tab.', 'injellik-recommendations' ); ?></p>
 						</td>
 					</tr>
 					<tr>

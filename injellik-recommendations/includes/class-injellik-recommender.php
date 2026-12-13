@@ -94,7 +94,10 @@ final class Injellik_Recommender {
 			return '';
 		}
 
-		Injellik_Stats::impression( $request['placement'] );
+		// Requests without a visit (scripts replaying a block, bots without cookie) are not counted.
+		if ( Injellik_Identity::is_known_visitor() ) {
+			Injellik_Stats::impression( $request['placement'] );
+		}
 
 		$columns = max( 1, min( 6, (int) Injellik_Config::get( 'columns' ) ) );
 		/**
@@ -170,8 +173,13 @@ final class Injellik_Recommender {
 		if ( 'items' === $context && ! $product_ids ) {
 			return array();
 		}
+		// Personal strategies only for a known visit: a request without cookie would create a new visitor,
+		// an uncached API call and a cache entry each time. The fallback strategy is used instead.
+		if ( 'user' === $context && ! Injellik_Identity::is_known_visitor() ) {
+			return array();
+		}
 
-		$limit     = max( 1, min( 100, (int) $limit ) );
+		$limit    = max( 1, min( 100, (int) $limit ) );
 		$user      = 'user' === $context ? Injellik_Identity::user_uuid() : null;
 		$cache_key = implode( '|', array( $strategy, implode( ',', $product_ids ), (string) $user, $limit ) );
 		$ttl       = 'user' === $context ? 60 : (int) Injellik_Config::get( 'cache_ttl' );
@@ -185,8 +193,9 @@ final class Injellik_Recommender {
 		try {
 			$skus = self::extract_skus( self::call_api( $strategy, $product_ids, $user, $limit ) );
 		} catch ( Injellik_Api_Exception $e ) {
-			if ( $e->is_access_denied() ) {
-				// Suspended subscription or invalid key: the block is hidden, the back office shows why.
+			if ( $e->is_access_denied() || $e->is_unavailable() ) {
+				// Suspended subscription, invalid key, or API unreachable a moment ago (error already
+				// recorded): the block is hidden, the back office shows why.
 				return array();
 			}
 			if ( 404 !== $e->get_status() ) {
@@ -282,6 +291,16 @@ final class Injellik_Recommender {
 				continue;
 			}
 			if ( $hide_out_of_stock && ! $product->is_in_stock() ) {
+				continue;
+			}
+			/**
+			 * Filters whether a product can be recommended to the current visitor, for the plugins that
+			 * restrict products to some customers (B2B, members, private sales).
+			 *
+			 * @param bool       $visible True to show the product.
+			 * @param WC_Product $product Product.
+			 */
+			if ( ! apply_filters( 'injellik_product_visible', true, $product ) ) {
 				continue;
 			}
 			$result[] = $id;

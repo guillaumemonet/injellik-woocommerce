@@ -12,7 +12,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * Hooks only insert a row (a few milliseconds, never a network call), so an API outage can
  * neither slow down nor break the shop. Rows are sent after the response has been delivered
- * ("realtime" mode) or by the cron task, in batches (POST /api/actions/batch), and retried until MAX_ATTEMPTS.
+ * ("realtime" mode, PHP-FPM or LiteSpeed), in a request of front.js nobody waits for (other servers),
+ * or by the cron task, in batches (POST /api/actions/batch), and retried until MAX_ATTEMPTS.
+ * While the API is unreachable, the events wait without using their attempts.
  *
  * While the API refuses the shop (suspended subscription, invalid licence key), the events stay pending
  * without using their attempts, and are sent once the API accepts the shop again. The purge keeps the
@@ -26,6 +28,8 @@ final class Injellik_Event_Queue {
 	const MAX_ATTEMPTS   = 5;
 	/** Maximum number of actions of POST /api/actions/batch. */
 	const BATCH_SIZE = 500;
+	/** Older pending events sent after a request, at most (see send_backlog()). */
+	const BACKLOG_BATCH = 20;
 
 	/** @var int[] rows created by the current request */
 	private static $created = array();
@@ -81,31 +85,143 @@ final class Injellik_Event_Queue {
 	}
 
 	/**
-	 * Shutdown handler: hands the response to the visitor first when PHP-FPM allows it.
+	 * "shutdown" action. It only registers the real sending as the very last shutdown function, so that the
+	 * shutdown work of WordPress, WooCommerce (session) and the other plugins still runs before the response
+	 * is released.
 	 */
 	public static function send_after_response() {
+		if ( self::$created ) {
+			register_shutdown_function( array( __CLASS__, 'release_and_send' ) );
+		}
+	}
+
+	/**
+	 * Hands the response to the visitor, then sends the events of the request.
+	 *
+	 * When the server cannot release the response early (Apache mod_php...), nothing is sent here: the visitor
+	 * would wait for the API. front.js asks for the sending afterwards (see flush_visitor()), and the cron
+	 * task sends what is left.
+	 */
+	public static function release_and_send() {
 		global $wpdb;
 
 		if ( ! self::$created ) {
 			return;
 		}
-		if ( function_exists( 'fastcgi_finish_request' ) ) {
-			fastcgi_finish_request();
-		}
 		$ids           = array_map( 'intval', self::$created );
 		self::$created = array();
 
 		try {
-			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( ! self::release_response() ) {
+				return;
+			}
+			$rows   = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare(
 					'SELECT * FROM ' . self::table() . ' WHERE id IN (' . implode( ',', $ids ) . ') AND status = %s ORDER BY id', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					self::STATUS_PENDING
 				),
 				ARRAY_A
 			);
-			self::send_rows( $rows ? $rows : array() );
-		} catch ( Exception $e ) {
+			$result = self::send_rows( $rows ? $rows : array() );
+			if ( ! $result['failed'] && $rows ) {
+				self::send_backlog();
+			}
+		} catch ( Throwable $e ) {
 			self::log( $e->getMessage() );
+		}
+	}
+
+	/**
+	 * True when the server can end the response before the network calls (PHP-FPM, LiteSpeed).
+	 */
+	public static function can_release_response() {
+		return function_exists( 'fastcgi_finish_request' ) || function_exists( 'litespeed_finish_request' );
+	}
+
+	/**
+	 * Ends the response, after writing the PHP session (otherwise lost once the response is gone).
+	 *
+	 * @return bool false when the response could not be released
+	 */
+	private static function release_response() {
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			$finish = 'fastcgi_finish_request';
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			$finish = 'litespeed_finish_request';
+		} else {
+			return false;
+		}
+		// A fatal error ends the request in its own way.
+		$error = error_get_last();
+		if ( $error && in_array( $error['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR ), true ) ) {
+			return false;
+		}
+		if ( session_status() === PHP_SESSION_ACTIVE ) {
+			session_write_close();
+		}
+
+		return (bool) $finish();
+	}
+
+	/**
+	 * Sends a few events left pending (API unreachable for a while, response that could not be released),
+	 * once the response is delivered: without a working cron, they would otherwise wait for the dashboard.
+	 *
+	 * Only events older than one minute (the request that created them has already tried), and by one
+	 * request at a time (non-blocking MySQL lock), so that no event is sent twice.
+	 */
+	public static function send_backlog() {
+		global $wpdb;
+
+		if ( ! Injellik_Config::is_configured() || Injellik_Config::is_api_blocked() ) {
+			return;
+		}
+		$lock = 'injellik_backlog_' . md5( $wpdb->prefix );
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return;
+		}
+		try {
+			$now  = current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- dates are stored in local time.
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					'SELECT * FROM ' . self::table() . ' WHERE status = %s AND date_add < %s ORDER BY id LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					self::STATUS_PENDING,
+					gmdate( 'Y-m-d H:i:s', $now - 60 ),
+					self::BACKLOG_BATCH
+				),
+				ARRAY_A
+			);
+			self::send_rows( $rows ? $rows : array() );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+	}
+
+	/**
+	 * Sends the pending events of one visitor (requested by front.js with sendBeacon when the server cannot
+	 * release the response early: nobody waits for that request), then a few older ones.
+	 *
+	 * @param string $user_uuid Visitor.
+	 * @param int    $limit     Events of the visitor, at most: the request cannot be used to empty the queue.
+	 */
+	public static function flush_visitor( $user_uuid, $limit = 10 ) {
+		global $wpdb;
+
+		if ( '' === (string) $user_uuid || ! Injellik_Config::is_configured() || Injellik_Config::is_api_blocked() ) {
+			return;
+		}
+		$rows   = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::table() . ' WHERE status = %s AND user_uuid = %s ORDER BY id LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				self::STATUS_PENDING,
+				(string) $user_uuid,
+				max( 1, (int) $limit )
+			),
+			ARRAY_A
+		);
+		$result = self::send_rows( $rows ? $rows : array() );
+		if ( ! $result['failed'] ) {
+			self::send_backlog();
 		}
 	}
 
@@ -219,6 +335,10 @@ final class Injellik_Event_Queue {
 
 		$error = $delivery['error'];
 		if ( $error ) {
+			if ( $error->is_unavailable() ) {
+				// Not sent, without using an attempt: the events wait for the API to be reachable again.
+				return $result;
+			}
 			if ( $error->is_access_denied() ) {
 				// The events are valid: they stay pending, without using an attempt. The state of the
 				// API is stored by the client and displayed in the back office.
@@ -308,7 +428,7 @@ final class Injellik_Event_Queue {
 				$client->post( '/api/actions', $payload );
 				$result['sent'][] = $key;
 			} catch ( Injellik_Api_Exception $e ) {
-				if ( $e->is_retryable() || $e->is_access_denied() ) {
+				if ( $e->is_retryable() || $e->is_access_denied() || $e->is_unavailable() ) {
 					// Do not wait for one timeout per action: the rest is sent later.
 					$result['error'] = $e;
 

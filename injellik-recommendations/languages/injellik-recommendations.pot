@@ -12,51 +12,51 @@ msgstr ""
 msgid "Block and shortcode settings"
 msgstr ""
 
-#: blocks/recommendations/editor.js:15 includes/admin/class-injellik-admin.php:760
+#: blocks/recommendations/editor.js:15 includes/admin/class-injellik-admin.php:773
 msgid "Home page"
 msgstr ""
 
-#: blocks/recommendations/editor.js:16 includes/admin/class-injellik-admin.php:756
+#: blocks/recommendations/editor.js:16 includes/admin/class-injellik-admin.php:769
 msgid "Product page"
 msgstr ""
 
-#: blocks/recommendations/editor.js:17 includes/admin/class-injellik-admin.php:757
+#: blocks/recommendations/editor.js:17 includes/admin/class-injellik-admin.php:770
 msgid "Cart"
 msgstr ""
 
-#: blocks/recommendations/editor.js:18 includes/admin/class-injellik-admin.php:758
+#: blocks/recommendations/editor.js:18 includes/admin/class-injellik-admin.php:771
 msgid "Order confirmation"
 msgstr ""
 
-#: blocks/recommendations/editor.js:19 includes/admin/class-injellik-admin.php:759
+#: blocks/recommendations/editor.js:19 includes/admin/class-injellik-admin.php:772
 msgid "Shop and category pages"
 msgstr ""
 
-#: blocks/recommendations/editor.js:23 includes/class-injellik-config.php:316
+#: blocks/recommendations/editor.js:23 includes/class-injellik-config.php:386
 msgid "Viewed together"
 msgstr ""
 
-#: blocks/recommendations/editor.js:24 includes/class-injellik-config.php:321
+#: blocks/recommendations/editor.js:24 includes/class-injellik-config.php:391
 msgid "Bought together"
 msgstr ""
 
-#: blocks/recommendations/editor.js:25 includes/class-injellik-config.php:326 includes/class-injellik-recommender.php:303
+#: blocks/recommendations/editor.js:25 includes/class-injellik-config.php:396 includes/class-injellik-recommender.php:322
 msgid "Similar products"
 msgstr ""
 
-#: blocks/recommendations/editor.js:26 includes/class-injellik-config.php:331
+#: blocks/recommendations/editor.js:26 includes/class-injellik-config.php:401
 msgid "Personalized"
 msgstr ""
 
-#: blocks/recommendations/editor.js:27 includes/class-injellik-config.php:336
+#: blocks/recommendations/editor.js:27 includes/class-injellik-config.php:406
 msgid "Customers like you"
 msgstr ""
 
-#: blocks/recommendations/editor.js:28 includes/class-injellik-config.php:341
+#: blocks/recommendations/editor.js:28 includes/class-injellik-config.php:411
 msgid "Most viewed"
 msgstr ""
 
-#: blocks/recommendations/editor.js:29 includes/class-injellik-config.php:346 includes/class-injellik-recommender.php:310
+#: blocks/recommendations/editor.js:29 includes/class-injellik-config.php:416 includes/class-injellik-recommender.php:329
 msgid "Best sellers"
 msgstr ""
 
@@ -160,123 +160,123 @@ msgstr ""
 msgid "You are not allowed to change the Injellik settings."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:327 includes/admin/class-injellik-admin.php:437
-msgid "The API URL is not valid."
+#: includes/admin/class-injellik-admin.php:334 includes/admin/class-injellik-admin.php:444
+msgid "The API URL is not valid: it must start with https://."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:331
+#: includes/admin/class-injellik-admin.php:338
 msgid "The licence key is required."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:333
+#: includes/admin/class-injellik-admin.php:340
 msgid "This licence key is not valid: it starts with \"ijk_lic_\", followed by 40 characters (digits and letters a to f). Copy it again from your web-nest.fr account."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:336
+#: includes/admin/class-injellik-admin.php:343
 msgid "The login and the password are required."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:365
+#: includes/admin/class-injellik-admin.php:372
 msgid "The API cannot be reached: %s"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:394
+#: includes/admin/class-injellik-admin.php:401
 msgid "The API rejected the login or the password."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:394
+#: includes/admin/class-injellik-admin.php:401
 msgid "Authentication failed: %s"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:401
+#: includes/admin/class-injellik-admin.php:408
 msgid "Connection successful."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:481
+#: includes/admin/class-injellik-admin.php:493
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:533
+#: includes/admin/class-injellik-admin.php:545
 msgid "%d product synchronised."
 msgid_plural "%d products synchronised."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-injellik-admin.php:535
+#: includes/admin/class-injellik-admin.php:547
 msgid "%1$d / %2$d products"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:574
+#: includes/admin/class-injellik-admin.php:586
 msgid "%d order imported."
 msgid_plural "%d orders imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-injellik-admin.php:576
+#: includes/admin/class-injellik-admin.php:588
 msgid "%1$d / %2$d orders"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:591
+#: includes/admin/class-injellik-admin.php:603
 msgid "%1$d sent, %2$d failed, %3$d pending"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:745
+#: includes/admin/class-injellik-admin.php:758
 msgid "Welcome"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:746 includes/admin/views/settings.php:16
+#: includes/admin/class-injellik-admin.php:759 includes/admin/views/settings.php:16
 msgid "Connection"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:747 includes/admin/views/dashboard.php:55 includes/admin/views/settings.php:55
+#: includes/admin/class-injellik-admin.php:760 includes/admin/views/dashboard.php:55 includes/admin/views/settings.php:55
 msgid "Catalog"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:748 includes/admin/views/settings.php:74
+#: includes/admin/class-injellik-admin.php:761 includes/admin/views/settings.php:74
 msgid "Order history"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:749 includes/admin/views/settings.php:17
+#: includes/admin/class-injellik-admin.php:762 includes/admin/views/settings.php:17
 msgid "Blocks"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:750
+#: includes/admin/class-injellik-admin.php:763
 msgid "Done"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:756
+#: includes/admin/class-injellik-admin.php:769
 msgid "Below the product summary, after the tabs."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:757
+#: includes/admin/class-injellik-admin.php:770
 msgid "Below the cart, computed from the products in the cart (classic cart and cart block)."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:758
+#: includes/admin/class-injellik-admin.php:771
 msgid "On the \"thank you\" page, computed from the products ordered."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:759
+#: includes/admin/class-injellik-admin.php:772
 msgid "Below the product list of the shop, categories and tags."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:760
+#: includes/admin/class-injellik-admin.php:773
 msgid "Personalized selection, inserted with the block or the shortcode placement=\"home\"."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:761
+#: includes/admin/class-injellik-admin.php:774
 msgid "Block and shortcode"
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:761
+#: includes/admin/class-injellik-admin.php:774
 msgid "Settings of the Injellik blocks and shortcodes that do not name a placement."
 msgstr ""
 
-#: includes/admin/class-injellik-admin.php:786
+#: includes/admin/class-injellik-admin.php:799
 msgid "Not configured."
 msgstr ""
 
-#: includes/admin/views/api-state.php:18 includes/class-injellik-config.php:243
+#: includes/admin/views/api-state.php:18 includes/class-injellik-config.php:313
 msgid "Your Injellik subscription is suspended."
 msgstr ""
 
@@ -292,7 +292,7 @@ msgstr ""
 msgid "Manage my subscription"
 msgstr ""
 
-#: includes/admin/views/api-state.php:32 includes/class-injellik-config.php:246
+#: includes/admin/views/api-state.php:32 includes/class-injellik-config.php:316
 msgid "Invalid or revoked licence key."
 msgstr ""
 
@@ -356,7 +356,7 @@ msgstr ""
 msgid "Save and continue"
 msgstr ""
 
-#: includes/admin/views/connection-form.php:80 includes/admin/views/placements-form.php:82 includes/admin/views/settings.php:252
+#: includes/admin/views/connection-form.php:80 includes/admin/views/placements-form.php:82 includes/admin/views/settings.php:253
 msgid "Save"
 msgstr ""
 
@@ -492,7 +492,7 @@ msgstr ""
 msgid "Latest errors"
 msgstr ""
 
-#: includes/admin/views/dashboard.php:194 includes/class-injellik-recommender.php:308
+#: includes/admin/views/dashboard.php:194 includes/class-injellik-recommender.php:327
 msgid "Most viewed products"
 msgstr ""
 
@@ -849,119 +849,123 @@ msgstr ""
 msgid "Only change it when Web-Nest asks you to."
 msgstr ""
 
-#: includes/admin/views/settings.php:199
+#: includes/admin/views/settings.php:196
+msgid "Changing this address clears the stored licence key and password: enter them again in the Connection tab."
+msgstr ""
+
+#: includes/admin/views/settings.php:200
 msgid "Display of the blocks"
 msgstr ""
 
-#: includes/admin/views/settings.php:202
+#: includes/admin/views/settings.php:203
 msgid "Asynchronous (recommended)"
 msgstr ""
 
-#: includes/admin/views/settings.php:203
+#: includes/admin/views/settings.php:204
 msgid "The blocks are loaded after the page: no slowdown, compatible with the page caches."
 msgstr ""
 
-#: includes/admin/views/settings.php:204
+#: includes/admin/views/settings.php:205
 msgid "In the page"
 msgstr ""
 
-#: includes/admin/views/settings.php:205
+#: includes/admin/views/settings.php:206
 msgid "The API is called while the page is generated: visible without JavaScript, but slower and not personalized behind a page cache."
 msgstr ""
 
-#: includes/admin/views/settings.php:210
+#: includes/admin/views/settings.php:211
 msgid "Sending of the events"
 msgstr ""
 
-#: includes/admin/views/settings.php:213
+#: includes/admin/views/settings.php:214
 msgid "At the end of the request (recommended)"
 msgstr ""
 
-#: includes/admin/views/settings.php:214
+#: includes/admin/views/settings.php:215
 msgid "Background task only"
 msgstr ""
 
-#: includes/admin/views/settings.php:215
+#: includes/admin/views/settings.php:216
 msgid "With PHP-FPM, the events are sent after the page has been delivered to the visitor. Choose the background task if PHP runs as an Apache module."
 msgstr ""
 
-#: includes/admin/views/settings.php:220
+#: includes/admin/views/settings.php:221
 msgid "API timeout"
 msgstr ""
 
-#: includes/admin/views/settings.php:223
+#: includes/admin/views/settings.php:224
 msgid "For the calls made while displaying a block. The back office and the background tasks wait up to 20 s."
 msgstr ""
 
-#: includes/admin/views/settings.php:227
+#: includes/admin/views/settings.php:228
 msgid "Recommendation cache"
 msgstr ""
 
-#: includes/admin/views/settings.php:230
+#: includes/admin/views/settings.php:231
 msgid "Object cache when there is one, transients otherwise. Personalized recommendations are kept 60 s at most, and only with a persistent object cache."
 msgstr ""
 
-#: includes/admin/views/settings.php:234
+#: includes/admin/views/settings.php:235
 msgid "Columns"
 msgstr ""
 
-#: includes/admin/views/settings.php:237
+#: includes/admin/views/settings.php:238
 msgid "Products per row in the blocks, like the product lists of your theme."
 msgstr ""
 
-#: includes/admin/views/settings.php:241
+#: includes/admin/views/settings.php:242
 msgid "Options"
 msgstr ""
 
-#: includes/admin/views/settings.php:244
+#: includes/admin/views/settings.php:245
 msgid "Hide the out-of-stock products (the products on backorder stay)"
 msgstr ""
 
-#: includes/admin/views/settings.php:245
+#: includes/admin/views/settings.php:246
 msgid "Ignore the bots (user agent filter)"
 msgstr ""
 
-#: includes/admin/views/settings.php:246
+#: includes/admin/views/settings.php:247
 msgid "Send a product to Injellik when it is saved"
 msgstr ""
 
-#: includes/admin/views/settings.php:247
+#: includes/admin/views/settings.php:248
 msgid "Synchronise the whole catalog every night"
 msgstr ""
 
-#: includes/class-injellik-config.php:317
+#: includes/class-injellik-config.php:387
 msgid "Products viewed in the same sessions as the current product(s)."
 msgstr ""
 
-#: includes/class-injellik-config.php:322
+#: includes/class-injellik-config.php:392
 msgid "Products ordered with the current product(s)."
 msgstr ""
 
-#: includes/class-injellik-config.php:327
+#: includes/class-injellik-config.php:397
 msgid "Products with close categories, brand and price."
 msgstr ""
 
-#: includes/class-injellik-config.php:332
+#: includes/class-injellik-config.php:402
 msgid "Based on the recent activity of the visitor."
 msgstr ""
 
-#: includes/class-injellik-config.php:337
+#: includes/class-injellik-config.php:407
 msgid "What customers with similar purchases also bought."
 msgstr ""
 
-#: includes/class-injellik-config.php:342
+#: includes/class-injellik-config.php:412
 msgid "Most viewed products over the last 30 days."
 msgstr ""
 
-#: includes/class-injellik-config.php:347
+#: includes/class-injellik-config.php:417
 msgid "Most ordered products over the last 30 days."
 msgstr ""
 
-#: includes/class-injellik-cron.php:36
+#: includes/class-injellik-cron.php:38
 msgid "Every 10 minutes (Injellik)"
 msgstr ""
 
-#: includes/class-injellik-plugin.php:52
+#: includes/class-injellik-plugin.php:75
 msgid "Injellik Recommendations requires WooCommerce."
 msgstr ""
 
@@ -973,19 +977,19 @@ msgstr ""
 msgid "To recommend products, this shop records the products you view, add to your cart, order and rate, and sends them to Injellik (Web-Nest), its recommendation service. You are identified by a pseudonymous identifier: a random identifier stored in the injellik_vid cookie, or a hash of your customer account. Your name, e-mail address, postal address and IP address are never sent. The injellik_sid cookie identifies your visit and expires after 30 minutes of inactivity."
 msgstr ""
 
-#: includes/class-injellik-recommender.php:299
+#: includes/class-injellik-recommender.php:318
 msgid "Customers who viewed this product also viewed"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:301
+#: includes/class-injellik-recommender.php:320
 msgid "Frequently bought together"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:306
+#: includes/class-injellik-recommender.php:325
 msgid "Selected for you"
 msgstr ""
 
-#: includes/class-injellik-recommender.php:313
+#: includes/class-injellik-recommender.php:332
 msgid "You may also like"
 msgstr ""
 

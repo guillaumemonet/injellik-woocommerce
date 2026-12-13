@@ -113,7 +113,7 @@ CREATE TABLE {$stats} (
 		global $wpdb;
 
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . Injellik_Event_Queue::table() . ', ' . Injellik_Stats::table() ); // phpcs:ignore WordPress.DB
-		foreach ( array( Injellik_Config::OPTION, Injellik_Config::STATE_OPTION, self::DB_VERSION_OPTION, Injellik_Cache::GENERATION ) as $option ) {
+		foreach ( array( Injellik_Config::OPTION, Injellik_Config::STATE_OPTION, Injellik_Config::UNAVAILABLE_OPTION, self::DB_VERSION_OPTION, Injellik_Cache::GENERATION ) as $option ) {
 			delete_option( $option );
 		}
 		Injellik_Cron::unschedule();

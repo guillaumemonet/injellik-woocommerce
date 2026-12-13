@@ -23,6 +23,9 @@ final class Injellik_Identity {
 	const COOKIE_SESSION = 'injellik_sid';
 	const SESSION_IDLE   = 1800;
 
+	/** @var bool the visitor id has been created by the current request */
+	private static $new_visitor = false;
+
 	public static function user_uuid() {
 		$id = get_current_user_id();
 		if ( $id ) {
@@ -31,11 +34,24 @@ final class Injellik_Identity {
 
 		$visitor = self::cookie( self::COOKIE_VISITOR );
 		if ( ! preg_match( '/^v-[0-9a-f-]{36}$/', $visitor ) ) {
-			$visitor = 'v-' . wp_generate_uuid4();
+			$visitor           = 'v-' . wp_generate_uuid4();
+			self::$new_visitor = true;
 			self::set_cookie( self::COOKIE_VISITOR, $visitor, time() + YEAR_IN_SECONDS );
 		}
 
 		return $visitor;
+	}
+
+	/**
+	 * True when the visitor was already known before this request (logged-in customer, or visitor cookie sent
+	 * by the browser). A request without cookie, such as a script replaying a request, is not a visit.
+	 */
+	public static function is_known_visitor() {
+		if ( get_current_user_id() ) {
+			return true;
+		}
+
+		return ! self::$new_visitor && (bool) preg_match( '/^v-[0-9a-f-]{36}$/', self::cookie( self::COOKIE_VISITOR ) );
 	}
 
 	/**

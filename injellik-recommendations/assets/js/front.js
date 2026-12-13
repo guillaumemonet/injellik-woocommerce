@@ -3,7 +3,9 @@
  *
  * - reports the view of the product page (VIEW), so that the tracking also works behind a page cache;
  * - loads the recommendation blocks when they come into view;
- * - reports the clicks on recommended products (CLICK action + block statistics).
+ * - reports the clicks on recommended products (CLICK action + block statistics);
+ * - on servers that cannot send the events after the response (no PHP-FPM), asks for their sending in a
+ *   request nobody waits for ("flush").
  *
  * Event dispatched on document: "injellik:loaded" (detail: {element, placement}) after a block is inserted.
  */
@@ -18,10 +20,28 @@
     }
     var body = new FormData();
     Object.keys(data).forEach(function (key) { body.append(key, data[key]); });
-    if (navigator.sendBeacon && navigator.sendBeacon(config.trackUrl, body)) {
+    if (config.flush) {
+      body.append('flush', '1');
+      clearTimeout(flushTimer);
+    }
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(config.trackUrl, body)) {
+        return;
+      }
+      fetch(config.trackUrl, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true }).catch(function () {});
+    } catch (e) {
+      // Tracking must never disturb the page.
+    }
+  }
+
+  // Events recorded by the page itself (add to cart...): sent by a request a moment later.
+  var flushTimer = null;
+  function flush() {
+    if (!config.flush) {
       return;
     }
-    fetch(config.trackUrl, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true }).catch(function () {});
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(function () { beacon({}); }, 1000);
   }
 
   function load(placeholder) {
@@ -118,6 +138,8 @@
   function init() {
     if (config.view) {
       beacon({ type: 'view', product_id: config.view });
+    } else {
+      flush();
     }
     scan(document);
     document.addEventListener('click', trackClick, true);
@@ -126,6 +148,7 @@
       window.jQuery(document.body).on('updated_wc_div updated_cart_totals wc_fragments_refreshed', function () {
         setTimeout(scan, 0);
       });
+      window.jQuery(document.body).on('added_to_cart updated_cart_totals', flush);
     }
   }
 

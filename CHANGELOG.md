@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.1.0] - 2026-12-13
+
+Report des correctifs des versions 2.1.1 et 2.1.2 du [module PrestaShop](https://github.com/guillaumemonet/injellik-prestashop).
+
+### Corrigé
+- **Une API injoignable pouvait ralentir toute la boutique.** Chaque bloc attendait le délai de connexion deux fois (stratégie principale, puis stratégie de repli) et l'échec n'était pas mémorisé : chaque visiteur attendait de nouveau en occupant un processus PHP. Désormais, après une erreur réseau, un délai dépassé ou une API surchargée (HTTP 429, 502, 503, 504), la boutique n'appelle plus l'API pendant 60 secondes :
+  - les pages ne contiennent plus d'emplacement de bloc, donc aucune requête n'est lancée ;
+  - les événements restent en file, sans perdre de tentative, et partent au retour de l'API ;
+  - à la fin de la pause, une seule requête réessaie, pendant que les autres continuent à ne pas attendre.
+- L'administration et WP-CLI appellent toujours l'API, pour afficher l'erreur réelle ; un appel réussi lève la pause aussitôt.
+- **Sans PHP-FPM ni LiteSpeed** (Apache mod_php…), les événements étaient envoyés pendant la requête du visiteur, qui attendait l'API. Ils partent maintenant juste après, par une requête du navigateur que personne n'attend (`sendBeacon`).
+- Avec PHP-FPM, la réponse n'est libérée qu'après le travail de fin de requête de WordPress, de WooCommerce et des autres extensions, et après l'écriture de la session PHP.
+
+### Ajouté
+- Les événements restés en attente (API injoignable un moment, serveur sans PHP-FPM) repartent d'eux-mêmes, même sans tâche cron : après un envoi réussi, l'extension en envoie jusqu'à 20 de plus d'une minute, une seule requête à la fois (verrou MySQL non bloquant), sans doublon ni attente pour le visiteur.
+- Filtre `injellik_product_visible` : ne pas recommander un produit au visiteur courant (produits réservés à certains clients, B2B, ventes privées).
+
+### Modifié
+- Tous les crochets sont protégés : une erreur de l'extension est consignée dans les journaux WooCommerce (source `injellik`) et n'interrompt jamais la page, le panier ou la commande.
+
+### Sécurité
+- Clics : une requête sans cookie de visite (script) n'enregistre plus de clic. Seuls les produits publiés, sans mot de passe et visibles dans le catalogue sont acceptés.
+- Blocs : le rendu n'accepte que des requêtes POST. Les stratégies personnalisées et le comptage des affichages sont réservés aux visiteurs connus, ce qui empêche de multiplier les appels à l'API et les entrées de cache en rejouant un bloc.
+- Administration :
+  - l'URL de l'API doit être en `https://` (`http://` reste accepté avec `WP_DEBUG` ou un environnement `local` / `development`) ;
+  - la clé de licence et le mot de passe enregistrés ne sont plus jamais envoyés à une autre URL que la leur, et changer l'URL efface ces secrets.
+- Cron : le jeton peut être passé dans l'en-tête `X-Injellik-Token`, pour ne pas apparaître dans les journaux d'accès. Les commandes proposées dans les réglages l'utilisent.
+
+### Non repris de PrestaShop
+- Le correctif du cookie PrestaShop écrit après `fastcgi_finish_request()` : WordPress et WooCommerce envoient leurs cookies pendant la requête.
+- Les groupes de clients de PrestaShop : WooCommerce n'en a pas, le filtre `injellik_product_visible` permet aux extensions qui en ajoutent de s'y brancher.
+- Le jeton de formulaire sur les clics : les pages doivent rester cachables, un jeton par visiteur l'empêcherait.
+
 ## [1.0.0] - 2026-11-06
 
 Version initiale, portée du [module PrestaShop](https://github.com/guillaumemonet/injellik-prestashop) 2.1.0.

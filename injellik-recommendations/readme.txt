@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,13 @@ Insert the "Injellik recommendations" block, or the shortcode `[injellik_recomme
 Copy `templates/recommendations.php` to `yourtheme/injellik-recommendations/recommendations.php`.
 
 == Changelog ==
+
+= 1.1.0 =
+* An unreachable API no longer slows down the shop: after a network error or an overloaded API, the shop stops calling it for 60 seconds.
+* Without PHP-FPM, the events are sent by a request of the browser nobody waits for, instead of delaying the page.
+* Pending events are sent without a cron task.
+* Errors of the plugin are logged and never interrupt the page, the cart or the order.
+* Security: clicks only from a known visit, block rendering by POST only, API URL in HTTPS, secrets never sent to another URL, cron token in a header.
 
 = 1.0.0 =
 * Initial version.

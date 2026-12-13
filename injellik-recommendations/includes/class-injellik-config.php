@@ -30,6 +30,13 @@ final class Injellik_Config {
 	const STATE_INVALID_KEY = 'invalid_key';
 	/** Seconds between two attempts while the API refuses the shop. */
 	const STATE_RETRY_DELAY = 900;
+	/** Seconds without calling the API from the shop after a network error, a timeout or an overloaded API. */
+	const UNAVAILABLE_DELAY = 60;
+	/**
+	 * Option of the end of that pause: its own option, small and autoloaded, because every request of the shop reads
+	 * it and it changes far more often than the state.
+	 */
+	const UNAVAILABLE_OPTION = 'injellik_api_unavailable_until';
 
 	const SUBSCRIPTION_URL  = 'https://web-nest.fr/mon-compte/abonnement/';
 	const ACCOUNT_SHOPS_URL = 'https://web-nest.fr/mon-compte/boutiques/';
@@ -181,12 +188,75 @@ final class Injellik_Config {
 	}
 
 	/**
-	 * True while the API must not be called: it refused the shop less than STATE_RETRY_DELAY seconds ago.
+	 * True while the API must not be called: it refused the shop less than STATE_RETRY_DELAY seconds ago,
+	 * or, for the requests of the shop, it could not be reached a moment ago.
 	 */
 	public static function is_api_blocked() {
+		return self::is_api_refused() || ( self::is_shop_request() && self::is_api_unavailable() );
+	}
+
+	/**
+	 * True while the API refuses the shop (suspended subscription, invalid licence key): no new attempt
+	 * before STATE_RETRY_DELAY seconds.
+	 */
+	public static function is_api_refused() {
 		$state = self::api_state();
 
 		return null !== $state && (int) $state['checked_at'] > time() - self::STATE_RETRY_DELAY;
+	}
+
+	/**
+	 * Unreachable, too slow or overloaded API: the shop does not wait for it until this time.
+	 *
+	 * The shop must never be slowed down by the API. Without this pause, every block and every sending of
+	 * events would wait for the timeout and hold a PHP process, and a few visitors would be enough to use
+	 * all the processes of the server.
+	 */
+	public static function api_unavailable_until() {
+		return (int) get_option( self::UNAVAILABLE_OPTION, 0 );
+	}
+
+	public static function is_api_unavailable() {
+		return self::api_unavailable_until() > time();
+	}
+
+	public static function mark_api_unavailable( $seconds ) {
+		update_option( self::UNAVAILABLE_OPTION, time() + max( 1, (int) $seconds ), true );
+	}
+
+	public static function clear_api_unavailable() {
+		if ( self::api_unavailable_until() ) {
+			update_option( self::UNAVAILABLE_OPTION, 0, true );
+		}
+	}
+
+	/**
+	 * Request of the shop (visitor, block, tracking, cron), as opposed to the administration and WP-CLI,
+	 * which still call an unavailable API to show the real error to the merchant.
+	 */
+	public static function is_shop_request() {
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || 'cli' === PHP_SAPI ) {
+			return false;
+		}
+		if ( ! is_admin() ) {
+			return true;
+		}
+		// admin-ajax.php is also used by visitors: only the shop managers count as the administration.
+		return wp_doing_ajax() && ! ( function_exists( 'current_user_can' ) && current_user_can( 'manage_woocommerce' ) );
+	}
+
+	/**
+	 * The licence key and the password travel to this URL: HTTPS only. Plain HTTP is accepted on a
+	 * development site (WP_DEBUG, or environment "local" / "development"), for a local API.
+	 */
+	public static function is_allowed_api_url( $url ) {
+		if ( ! preg_match( '#^https?://[^/\s]+#i', (string) $url ) ) {
+			return false;
+		}
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+
+		return 'https' === $scheme
+			|| ( 'http' === $scheme && ( ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) );
 	}
 
 	/**

@@ -23,18 +23,20 @@ final class Injellik_Display {
 			}
 			add_action(
 				$placement['hook'],
-				static function ( $arg = null ) use ( $key ) {
-					echo self::render_hook( $key, $arg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				},
+				Injellik_Plugin::guard(
+					static function ( $arg = null ) use ( $key ) {
+						echo self::render_hook( $key, $arg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					}
+				),
 				$placement['priority']
 			);
 		}
 		// Cart page built with the cart block: the classic hook is not called.
-		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'after_cart_block' ) );
+		add_filter( 'render_block_woocommerce/cart', Injellik_Plugin::guard( array( __CLASS__, 'after_cart_block' ), true ) );
 
 		add_shortcode( 'injellik_recommendations', array( __CLASS__, 'shortcode' ) );
 		add_action( 'init', array( __CLASS__, 'register_block' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'wp_enqueue_scripts', Injellik_Plugin::guard( array( __CLASS__, 'enqueue_assets' ) ) );
 		add_action( 'wc_ajax_injellik_render', array( __CLASS__, 'ajax_render' ) );
 		add_action( 'injellik_recommendations', 'injellik_recommendations' );
 	}
@@ -135,7 +137,7 @@ final class Injellik_Display {
 
 		try {
 			return Injellik_Recommender::render_block( Injellik_Recommender::build_request( $key, self::context_products( $key, $config ), $overrides ) );
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
 			Injellik_Event_Queue::log( 'Block rendering failed: ' . $e->getMessage() );
 
 			return '';
@@ -238,6 +240,9 @@ final class Injellik_Display {
 			'renderUrl' => WC_AJAX::get_endpoint( 'injellik_render' ),
 			'trackUrl'  => WC_AJAX::get_endpoint( 'injellik_track' ),
 			'view'      => is_product() ? (int) get_queried_object_id() : 0,
+			// Without PHP-FPM or LiteSpeed, the events are not sent during the request (the visitor would wait
+			// for the API): the script asks for it afterwards, in a request nobody waits for.
+			'flush'     => ! Injellik_Event_Queue::can_release_response() && Injellik_Config::SEND_CRON !== Injellik_Config::get( 'send_mode' ),
 		);
 		wp_add_inline_script( 'injellik-front', 'window.injellik = ' . wp_json_encode( $config ) . ';', 'before' );
 	}
@@ -247,13 +252,17 @@ final class Injellik_Display {
 	 * the page was rendered) are accepted.
 	 */
 	public static function ajax_render() {
+		nocache_headers();
+		header( 'X-Robots-Tag: noindex' );
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'post' !== $method ) {
+			wp_send_json( array( 'html' => '' ), 405 );
+		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- the request is signed.
 		$payload   = isset( $_POST['payload'] ) ? sanitize_text_field( wp_unslash( $_POST['payload'] ) ) : '';
 		$signature = isset( $_POST['signature'] ) ? sanitize_text_field( wp_unslash( $_POST['signature'] ) ) : '';
 		// phpcs:enable
 
-		nocache_headers();
-		header( 'X-Robots-Tag: noindex' );
 		$request = Injellik_Recommender::decode_request( $payload, $signature );
 		if ( null === $request ) {
 			wp_send_json( array( 'html' => '' ), 400 );
@@ -264,7 +273,7 @@ final class Injellik_Display {
 			if ( Injellik_Config::is_configured() && ! Injellik_Config::is_api_blocked() ) {
 				$html = Injellik_Recommender::render_products( $request );
 			}
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
 			Injellik_Event_Queue::log( 'Block rendering failed: ' . $e->getMessage() );
 		}
 

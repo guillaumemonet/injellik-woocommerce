@@ -26,12 +26,12 @@ final class Injellik_Plugin {
 		Injellik_Display::init();
 		Injellik_Cron::init();
 		Injellik_Privacy::init();
-		add_action( 'woocommerce_new_product', array( __CLASS__, 'product_saved' ) );
-		add_action( 'woocommerce_update_product', array( __CLASS__, 'product_saved' ) );
-		add_action( 'woocommerce_update_product_variation', array( __CLASS__, 'variation_saved' ) );
-		add_action( 'trashed_post', array( __CLASS__, 'post_changed' ) );
-		add_action( 'untrashed_post', array( __CLASS__, 'post_changed' ) );
-		add_action( 'deleted_post', array( __CLASS__, 'post_deleted' ), 10, 2 );
+		add_action( 'woocommerce_new_product', self::guard( array( __CLASS__, 'product_saved' ) ) );
+		add_action( 'woocommerce_update_product', self::guard( array( __CLASS__, 'product_saved' ) ) );
+		add_action( 'woocommerce_update_product_variation', self::guard( array( __CLASS__, 'variation_saved' ) ) );
+		add_action( 'trashed_post', self::guard( array( __CLASS__, 'post_changed' ) ) );
+		add_action( 'untrashed_post', self::guard( array( __CLASS__, 'post_changed' ) ) );
+		add_action( 'deleted_post', self::guard( array( __CLASS__, 'post_deleted' ) ), 10, 2 );
 
 		if ( is_admin() ) {
 			require_once INJELLIK_DIR . 'includes/admin/class-injellik-admin.php';
@@ -41,6 +41,29 @@ final class Injellik_Plugin {
 			require_once INJELLIK_DIR . 'includes/class-injellik-cli.php';
 			WP_CLI::add_command( 'injellik', 'Injellik_CLI' );
 		}
+	}
+
+	/**
+	 * Wraps a hook callback: the plugin must never break the shop, so an error is logged and the
+	 * callback is skipped. A filter gets back its first argument, unchanged.
+	 *
+	 * @param callable $callback Callback.
+	 * @param bool     $filter   True for a filter.
+	 * @return Closure
+	 */
+	public static function guard( callable $callback, $filter = false ) {
+		return static function ( ...$args ) use ( $callback, $filter ) {
+			try {
+				return call_user_func_array( $callback, $args );
+			} catch ( Throwable $e ) {
+				try {
+					Injellik_Event_Queue::log( get_class( $e ) . ': ' . $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' );
+				} catch ( Throwable $ignored ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+				}
+
+				return $filter && $args ? $args[0] : null;
+			}
+		};
 	}
 
 	public static function load_textdomain() {

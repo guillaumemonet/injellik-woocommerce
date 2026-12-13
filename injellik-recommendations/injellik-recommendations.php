@@ -3,7 +3,7 @@
  * Plugin Name:          Injellik Recommendations
  * Plugin URI:           https://www.web-nest.fr/injellik
  * Description:          Personalized product recommendations powered by the Injellik API: tracks views, carts and orders, and displays recommendation blocks on your pages.
- * Version:              1.0.0
+ * Version:              1.1.0
  * Author:               Web-Nest
  * Author URI:           https://web-nest.fr
  * License:              GPL-2.0-or-later
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INJELLIK_VERSION', '1.0.0' );
+define( 'INJELLIK_VERSION', '1.1.0' );
 define( 'INJELLIK_FILE', __FILE__ );
 define( 'INJELLIK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'INJELLIK_URL', plugin_dir_url( __FILE__ ) );

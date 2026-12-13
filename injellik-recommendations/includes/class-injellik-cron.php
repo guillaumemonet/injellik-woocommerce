@@ -10,8 +10,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Scheduled tasks, run by WP-Cron or by a system cron calling the REST route:
  *
- *   curl -s "https://shop.example/wp-json/injellik/v1/cron?token=XXX"               (every 10 minutes)
- *   curl -s "https://shop.example/wp-json/injellik/v1/cron?token=XXX&task=catalog"  (full catalog, nightly)
+ *   curl -s -H "X-Injellik-Token: XXX" "https://shop.example/wp-json/injellik/v1/cron"               (every 10 minutes)
+ *   curl -s -H "X-Injellik-Token: XXX" "https://shop.example/wp-json/injellik/v1/cron?task=catalog"  (full catalog, nightly)
+ *
+ * The token can also be passed as "?token=XXX", but the header keeps it out of the access logs.
  *
  * - events (default): sends the pending events, purges the old ones;
  * - catalog: synchronises the whole catalog.
@@ -111,8 +113,7 @@ final class Injellik_Cron {
 				'permission_callback' => array( __CLASS__, 'check_token' ),
 				'args'                => array(
 					'token' => array(
-						'type'     => 'string',
-						'required' => true,
+						'type' => 'string',
 					),
 					'task'  => array(
 						'type' => 'string',
@@ -125,8 +126,10 @@ final class Injellik_Cron {
 
 	public static function check_token( WP_REST_Request $request ) {
 		$expected = (string) Injellik_Config::get( 'cron_token' );
+		$token    = (string) $request->get_header( 'x_injellik_token' );
+		$token    = '' !== $token ? $token : (string) $request->get_param( 'token' );
 
-		return '' !== $expected && hash_equals( $expected, (string) $request->get_param( 'token' ) )
+		return '' !== $expected && hash_equals( $expected, $token )
 			? true
 			: new WP_Error( 'injellik_invalid_token', 'Invalid token', array( 'status' => 403 ) );
 	}
@@ -162,8 +165,12 @@ final class Injellik_Cron {
 		return $response;
 	}
 
-	public static function url( $task = null ) {
-		$args = array( 'token' => Injellik_Config::cron_token() );
+	/**
+	 * @param string|null $task       "catalog", or null for the events.
+	 * @param bool        $with_token False for the URL to call with the X-Injellik-Token header.
+	 */
+	public static function url( $task = null, $with_token = true ) {
+		$args = $with_token ? array( 'token' => Injellik_Config::cron_token() ) : array();
 		if ( $task ) {
 			$args['task'] = $task;
 		}

@@ -16,6 +16,8 @@ class Injellik_Api_Exception extends Exception {
 	const ERROR_SUSPENDED = 'tenant_suspended';
 	/** Licence key unknown or revoked (HTTP 401 in licence key mode). */
 	const ERROR_INVALID_KEY = 'invalid_licence_key';
+	/** Not an API error: the plugin did not call the API, unreachable a moment ago. */
+	const ERROR_UNAVAILABLE = 'api_unavailable';
 
 	/** @var int */
 	private $status;
@@ -62,5 +64,19 @@ class Injellik_Api_Exception extends Exception {
 	 */
 	public function is_access_denied() {
 		return $this->is_suspended() || $this->is_invalid_key();
+	}
+
+	/**
+	 * Thrown without calling the API: it was unreachable a moment ago (see Injellik_Config::UNAVAILABLE_DELAY).
+	 */
+	public function is_unavailable() {
+		return self::ERROR_UNAVAILABLE === $this->error_code;
+	}
+
+	/**
+	 * Network error, timeout or overloaded API: the shop stops calling it for a moment.
+	 */
+	public function is_outage() {
+		return ! $this->is_unavailable() && in_array( $this->status, array( 0, 429, 502, 503, 504 ), true );
 	}
 }

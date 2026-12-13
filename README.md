@@ -217,10 +217,14 @@ Les produits créés, modifiés, mis à la corbeille ou supprimés sont synchron
 
 **File locale.** Les crochets n'appellent jamais l'API : ils écrivent une ligne dans la table `wp_injellik_events`. Les événements partent ensuite :
 
-- **à la fin de la requête** (par défaut) : avec PHP-FPM, après l'envoi de la page au visiteur ;
+- **à la fin de la requête** (par défaut) : avec PHP-FPM ou LiteSpeed, après l'envoi de la page au visiteur. Sans eux (Apache mod_php…), le navigateur demande l'envoi juste après, par une requête que personne n'attend (`sendBeacon`) ;
 - **ou par la tâche de fond**.
 
+Après chaque envoi réussi, jusqu'à 20 événements restés en attente depuis plus d'une minute partent aussi, une seule requête à la fois : la file se vide même sans cron.
+
 En cas d'erreur réseau ou serveur, un événement est retenté jusqu'à 5 fois. Les événements envoyés sont purgés après 30 jours.
+
+**API injoignable.** Après une erreur réseau, un délai dépassé ou une API surchargée (HTTP 429, 502, 503, 504), la boutique n'appelle plus l'API pendant 60 secondes : pas de bloc, et les événements attendent sans consommer leurs essais. À la fin de la pause, une seule requête réessaie. L'administration et WP-CLI appellent toujours l'API, pour afficher l'erreur réelle.
 
 ## Tâches de fond
 
@@ -229,9 +233,11 @@ WP-Cron envoie les événements en attente toutes les 10 minutes, purge les anci
 Si WP-Cron est désactivé (`DISABLE_WP_CRON`) ou si le site a peu de trafic, planifiez les URL affichées dans **Réglages > Données** avec le cron du serveur :
 
 ```cron
-*/10 * * * * curl -s "https://votre-boutique.fr/wp-json/injellik/v1/cron?token=XXXX" > /dev/null
-30 2 * * *   curl -s "https://votre-boutique.fr/wp-json/injellik/v1/cron?token=XXXX&task=catalog" > /dev/null
+*/10 * * * * curl -s -H "X-Injellik-Token: XXXX" "https://votre-boutique.fr/wp-json/injellik/v1/cron" > /dev/null
+30 2 * * *   curl -s -H "X-Injellik-Token: XXXX" "https://votre-boutique.fr/wp-json/injellik/v1/cron?task=catalog" > /dev/null
 ```
+
+Le jeton passe dans l'en-tête `X-Injellik-Token` pour ne pas apparaître dans les journaux d'accès. `?token=XXXX` reste accepté.
 
 La réponse est un JSON, par exemple `{"events":{"sent":12,"failed":0,"pending":0},"purged":3}`. Si l'API refuse la boutique, elle contient aussi `"api":"suspended"` ou `"api":"invalid_key"`.
 
@@ -285,6 +291,7 @@ Ces réglages se trouvent dans **Réglages > Avancé**.
 | `injellik_item` | Modifier l'item envoyé pour un produit (`$item`, `$product`) : ajouter des attributs au `profile`… |
 | `injellik_recommended_products` | Modifier la liste d'ids d'un bloc (`$ids`, `$request`). |
 | `injellik_columns` | Nombre de colonnes d'un bloc (`$columns`, `$request`). |
+| `injellik_product_visible` | Retourner `false` pour ne pas recommander un produit au visiteur courant (`$visible`, `$product`), par exemple pour les produits réservés à certains clients (B2B, membres, ventes privées). |
 | `injellik_tracked_order_statuses` | Statuts de commande qui enregistrent l'achat (par défaut `processing`, `completed`, `on-hold`). |
 | `do_action( 'injellik_recommendations', $args )` | Afficher un bloc depuis un thème. |
 

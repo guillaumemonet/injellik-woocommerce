@@ -276,6 +276,7 @@ final class Injellik_Admin {
 		);
 		Injellik_Api_Client::reset();
 		Injellik_Cache::clear();
+		Injellik_Config::clear_api_unavailable();
 
 		// Saving the connection is also a new attempt for a shop the API refused.
 		$test = self::test_connection( $credentials );
@@ -298,6 +299,8 @@ final class Injellik_Admin {
 	/**
 	 * Connection settings posted by the form, completed with the stored values (empty secret = unchanged).
 	 *
+	 * The stored secrets are only reused for the stored API URL: they are never sent to another address.
+	 *
 	 * @return array{mode: string, url: string, licence_key: string, login: string, password: string}
 	 */
 	private static function posted_credentials() {
@@ -309,12 +312,16 @@ final class Injellik_Admin {
 		$mode        = isset( $_POST['auth_mode'] ) && self::MODE_LOGIN === $_POST['auth_mode'] ? self::MODE_LOGIN : self::MODE_LICENCE;
 		// phpcs:enable
 
+		$stored_url = Injellik_Api_Client::normalize_url( Injellik_Config::api_url() );
+		$url        = '' !== $url ? Injellik_Api_Client::normalize_url( $url ) : $stored_url;
+		$reuse      = $url === $stored_url;
+
 		return array(
 			'mode'        => $mode,
-			'url'         => Injellik_Api_Client::normalize_url( '' !== $url ? $url : Injellik_Config::api_url() ),
-			'licence_key' => '' !== $licence_key ? $licence_key : (string) Injellik_Config::get( 'licence_key' ),
+			'url'         => $url,
+			'licence_key' => '' !== $licence_key || ! $reuse ? $licence_key : (string) Injellik_Config::get( 'licence_key' ),
 			'login'       => null !== $login ? $login : (string) Injellik_Config::get( 'api_login' ),
-			'password'    => '' !== $password ? $password : (string) Injellik_Config::get( 'api_password' ),
+			'password'    => '' !== $password || ! $reuse ? $password : (string) Injellik_Config::get( 'api_password' ),
 		);
 	}
 
@@ -323,8 +330,8 @@ final class Injellik_Admin {
 	 */
 	private static function validate_credentials( array $credentials ) {
 		$errors = array();
-		if ( ! wp_http_validate_url( $credentials['url'] ) && ! preg_match( '#^https?://[^/\s]+#i', $credentials['url'] ) ) {
-			$errors[] = __( 'The API URL is not valid.', 'injellik-recommendations' );
+		if ( ! Injellik_Config::is_allowed_api_url( $credentials['url'] ) ) {
+			$errors[] = __( 'The API URL is not valid: it must start with https://.', 'injellik-recommendations' );
 		}
 		if ( self::MODE_LICENCE === $credentials['mode'] ) {
 			if ( '' === $credentials['licence_key'] ) {
@@ -433,8 +440,8 @@ final class Injellik_Admin {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in save().
 		$url = isset( $_POST['api_url'] ) ? trim( esc_url_raw( wp_unslash( $_POST['api_url'] ) ) ) : '';
 		$url = Injellik_Api_Client::normalize_url( '' !== $url ? $url : Injellik_Config::DEFAULT_API_URL );
-		if ( ! preg_match( '#^https?://[^/\s]+#i', $url ) ) {
-			self::flash( array( __( 'The API URL is not valid.', 'injellik-recommendations' ) ) );
+		if ( ! Injellik_Config::is_allowed_api_url( $url ) ) {
+			self::flash( array( __( 'The API URL is not valid: it must start with https://.', 'injellik-recommendations' ) ) );
 
 			return self::settings_url() . '#advanced';
 		}
@@ -450,8 +457,12 @@ final class Injellik_Admin {
 			'nightly_catalog'   => ! empty( $_POST['nightly_catalog'] ),
 		);
 		// phpcs:enable
-		if ( Injellik_Api_Client::normalize_url( Injellik_Config::api_url() ) !== $url ) {
-			$values['api_url'] = $url;
+		$url_changed = Injellik_Api_Client::normalize_url( Injellik_Config::api_url() ) !== $url;
+		if ( $url_changed ) {
+			// The secrets are never sent to another address than the one they were entered for.
+			$values['api_url']      = $url;
+			$values['licence_key']  = '';
+			$values['api_password'] = '';
 			Injellik_Config::set_state(
 				array(
 					'jwt'         => null,
@@ -464,8 +475,9 @@ final class Injellik_Admin {
 		Injellik_Cache::clear();
 		// Saving the settings is also a new attempt for a shop the API refused.
 		Injellik_Config::allow_api_retry();
+		Injellik_Config::clear_api_unavailable();
 
-		return self::settings_url( array( 'updated' => 1 ) ) . '#advanced';
+		return self::settings_url( array( 'updated' => 1 ) ) . ( $url_changed ? '#connection' : '#advanced' );
 	}
 
 	/* ------------------------------------------------------------------
@@ -651,8 +663,9 @@ final class Injellik_Admin {
 				'orders_imported'    => (int) Injellik_Config::state( 'import_orders_count', 0 ),
 				'orders_remaining'   => Injellik_Sync::count_orders( (int) Injellik_Config::state( 'import_last_order', 0 ) ),
 				'history_since'      => gmdate( 'Y-m-d', strtotime( '-1 year' ) ),
-				'cron_url'           => Injellik_Cron::url(),
-				'cron_catalog_url'   => Injellik_Cron::url( 'catalog' ),
+				'cron_url'           => Injellik_Cron::url( null, false ),
+				'cron_catalog_url'   => Injellik_Cron::url( 'catalog', false ),
+				'cron_token'         => Injellik_Config::cron_token(),
 				'last_cron'          => Injellik_Config::state( 'last_cron' ),
 				'wp_cron_disabled'   => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
 				'next_cron'          => wp_next_scheduled( Injellik_Cron::HOOK_EVENTS ),
